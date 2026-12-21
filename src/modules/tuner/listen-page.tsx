@@ -5,6 +5,7 @@ import { openMicrophone } from "#/audio/microphone.ts";
 import type { Microphone } from "#/audio/microphone.ts";
 import { SILENT, trackNote } from "#/audio/note-tracker.ts";
 import type { HeardNote } from "#/audio/note-tracker.ts";
+import { Button } from "#/components/ui/button.tsx";
 import { noteName, octave } from "#/music/pitch.ts";
 
 type Status = "off" | "opening" | "listening" | "measuring" | "refused";
@@ -31,9 +32,6 @@ const roundTripText = (roundTrip: RoundTrip) => {
     ? "Bips non entendus : monte le volume, sans casque"
     : milliseconds(roundTrip);
 };
-
-const buttonClass =
-  "min-h-12 rounded-full bg-black px-6 text-white disabled:opacity-40 dark:bg-white dark:text-black";
 
 export const ListenPage = () => {
   const hydrated = useHydrated();
@@ -95,8 +93,7 @@ export const ListenPage = () => {
       </p>
       <output>{MESSAGES[status]}</output>
       <div className="flex flex-wrap justify-center gap-3">
-        <button
-          className={buttonClass}
+        <Button
           disabled={!hydrated || status === "opening" || status === "measuring"}
           onClick={() => {
             void (open ? stop() : start());
@@ -104,9 +101,8 @@ export const ListenPage = () => {
           type="button"
         >
           {open ? "Arrêter" : "Écouter"}
-        </button>
-        <button
-          className={buttonClass}
+        </Button>
+        <Button
           disabled={status !== "listening"}
           onClick={() => {
             void measure();
@@ -114,7 +110,7 @@ export const ListenPage = () => {
           type="button"
         >
           Mesurer la latence
-        </button>
+        </Button>
       </div>
       <dl className="grid gap-4 text-sm">
         <div>
