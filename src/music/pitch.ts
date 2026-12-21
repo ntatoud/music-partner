@@ -20,6 +20,9 @@ const NAMES = [
 export const midiFromFrequency = (frequency: number) =>
   Math.round(A4_MIDI + SEMITONES * Math.log2(frequency / A4_FREQUENCY));
 
+export const frequencyOf = (midi: number) =>
+  A4_FREQUENCY * 2 ** ((midi - A4_MIDI) / SEMITONES);
+
 export const noteName = (midi: number) => NAMES[midi % SEMITONES] ?? "";
 
 /** The octave in scientific notation: the low E string of a guitar is 2. */
