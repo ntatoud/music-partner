@@ -53,6 +53,8 @@ Import `defineConfig` from `vite-plus` and test helpers from `vite-plus/test`.
 - Before you start, check the open PRs for one that touches the same files.
 - Commits and PR titles follow Conventional Commits: `feat(audio): detect a held note`.
 - A behaviour change needs proof: see `.agents/skills/test-first/SKILL.md`.
+- Specs and tickets are GitHub issues: see `docs/agents/issue-tracker.md`.
+- When a skill calls `tdd`, use `test-first`. When it calls `code-review` and your tool has none, review the diff against `main` yourself.
 - Say what you did not verify. An iPhone or a tablet you did not test on is not tested.
 - Ask a human before you add a dependency, change a decision in `docs/adr/`, deploy, or loosen a check (a lint rule, a type flag, a skipped test).
 - A change to a file listed in `.github/CODEOWNERS` needs the approval of the other human. Give it its own PR when it can stand alone. Never approve a PR, merge with `--admin` or edit the branch protection to get past it.
