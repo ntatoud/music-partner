@@ -1,0 +1,25 @@
+# The guardrails. Changing one needs the approval of the owner who did not open the PR.
+# Patterns without a leading slash match at any depth, so a nested config cannot replace a root one.
+
+# CI, git hooks, and this file
+/.github/ @ntatoud @NolanNtrg
+/.vite-hooks/ @ntatoud @NolanNtrg
+
+# Lint, format, types, tests, build
+*.config.* @ntatoud @NolanNtrg
+.oxlintrc* @ntatoud @NolanNtrg
+.oxfmtrc* @ntatoud @NolanNtrg
+tsconfig*.json @ntatoud @NolanNtrg
+
+# Scripts and dependencies
+package.json @ntatoud @NolanNtrg
+pnpm-lock.yaml @ntatoud @NolanNtrg
+pnpm-workspace.yaml @ntatoud @NolanNtrg
+.npmrc @ntatoud @NolanNtrg
+
+# Agent instructions and decisions
+AGENTS.md @ntatoud @NolanNtrg
+CLAUDE.md @ntatoud @NolanNtrg
+/.agents/ @ntatoud @NolanNtrg
+/.claude @ntatoud @NolanNtrg
+/docs/adr/ @ntatoud @NolanNtrg

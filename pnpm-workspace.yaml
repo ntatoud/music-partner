@@ -1,0 +1,8 @@
+overrides:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  oxlint: 1.96.0
+  oxfmt: 0.81.0
+
+permissions:
+  ultracite:
+    skills: false
