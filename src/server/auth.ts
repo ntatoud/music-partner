@@ -4,6 +4,15 @@ import { env } from "void/env";
 
 import { createDatabase } from "#/server/database.ts";
 
+const google = () => {
+  const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } =
+    env;
+
+  return clientId === undefined || clientSecret === undefined
+    ? {}
+    : { google: { clientId, clientSecret } };
+};
+
 /** Google only: hashing a password does not fit in the CPU time we have. */
 export const getAuth = () =>
   betterAuth({
@@ -11,10 +20,5 @@ export const getAuth = () =>
     database: { db: createDatabase(), type: "sqlite" },
     plugins: [tanstackStartCookies()],
     secret: env.BETTER_AUTH_SECRET,
-    socialProviders: {
-      google: {
-        clientId: env.GOOGLE_CLIENT_ID,
-        clientSecret: env.GOOGLE_CLIENT_SECRET,
-      },
-    },
+    socialProviders: google(),
   });

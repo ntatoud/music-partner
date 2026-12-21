@@ -13,7 +13,7 @@ vp install
 vp dev
 ```
 
-The microphone page works as is. Sign-in needs a `.env` file:
+The microphone page works as is. Sign-in needs a `.env` file; without the Google values it stays off:
 
 ```sh
 BETTER_AUTH_SECRET=   # openssl rand -base64 32
