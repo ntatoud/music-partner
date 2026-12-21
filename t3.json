@@ -1,0 +1,34 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "iconPath": "assets/icon.svg",
+  "scripts": [
+    {
+      "name": "Installer",
+      "command": "vp install",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Lancer",
+      "command": "vp dev",
+      "icon": "play",
+      "stopOnSettle": true
+    },
+    {
+      "name": "Corriger le format et le lint",
+      "command": "vp run fix",
+      "icon": "lint"
+    },
+    {
+      "name": "Tout vérifier",
+      "command": "vp run ready",
+      "icon": "build"
+    },
+    {
+      "name": "Tests navigateur",
+      "command": "vp exec playwright install chromium && vp run e2e --project=chromium",
+      "icon": "test"
+    }
+  ]
+}
