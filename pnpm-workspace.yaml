@@ -11,7 +11,7 @@ permissions:
   "@tanstack/react-start":
     skills: false
   "@ui-sdk/core":
-    skills: false
+    skills: true
   void:
     skills: false
 
