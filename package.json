@@ -1,0 +1,29 @@
+{
+  "name": "music-partner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "prepare": "vp config --no-agent",
+    "fix": "vp check --fix",
+    "ready": "vp check && vp test --passWithNoTests"
+  },
+  "devDependencies": {
+    "@interfere/landmines": "0.4.0",
+    "@shadcn/lint": "0.2.5",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-plugin-react-doctor": "0.9.23",
+    "oxlint-tsgolint": "7.0.2009",
+    "typescript": "7.0.2",
+    "ultracite": "8.3.2",
+    "vite-plus": "1.9.0"
+  },
+  "engines": {
+    "node": ">=24.22.3"
+  },
+  "packageManager": "pnpm@12.26.0"
+}
