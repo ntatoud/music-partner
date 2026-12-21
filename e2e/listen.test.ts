@@ -23,7 +23,7 @@ test.describe("microphone page", () => {
       "only Chromium plays a file as a mic"
     );
 
-    await page.goto("/");
+    await page.goto("/tuner");
     await page.getByRole("button", { name: "Écouter" }).click();
 
     const shown = new Set<string>();
@@ -49,7 +49,7 @@ test.describe("microphone page", () => {
         throw new DOMException("refused", "NotAllowedError");
       };
     });
-    await page.goto("/");
+    await page.goto("/tuner");
     await page.getByRole("button", { name: "Écouter" }).click();
 
     await expect(page.getByRole("status")).toContainText("pas accessible");

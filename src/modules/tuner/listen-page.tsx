@@ -84,7 +84,7 @@ export const ListenPage = () => {
   const open = status === "listening" || status === "measuring";
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-8 p-6 text-center">
+    <main className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-8 p-6 text-center">
       <h1 className="text-xl font-semibold">Test du micro</h1>
       <p aria-live="polite" className="text-8xl font-bold" data-testid="note">
         {note === undefined

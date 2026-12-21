@@ -2,7 +2,7 @@
 
 # music-partner
 
-A web app to learn and practise music, guitar first. So far it has one page, which names the note you play and measures the delay.
+A web app to learn and practise music, guitar first. So far it is an interface prototype with two example songs, and a microphone page that names the note you play and measures the delay.
 
 ## Start
 
