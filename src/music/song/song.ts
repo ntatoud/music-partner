@@ -1,3 +1,4 @@
+import { midiAt } from "#/music/guitar/tuning.ts";
 import type { Position, Tuning } from "#/music/guitar/tuning.ts";
 import { WHOLE } from "#/music/song/duration.ts";
 
@@ -43,3 +44,17 @@ export interface Song {
 
 export const measureDuration = ({ beats, unit }: TimeSignature) =>
   (beats * WHOLE) / unit;
+
+const positionsOf = (event: SongEvent) => {
+  if (event.kind === "rest") {
+    return [];
+  }
+
+  return event.kind === "note" ? [event.position] : event.positions;
+};
+
+/** The MIDI notes of an event, from the low string to the high one. */
+export const midisOf = (tuning: Tuning, event: SongEvent) =>
+  positionsOf(event)
+    .toSorted((left, right) => right.string - left.string)
+    .map((position) => midiAt(tuning, position));
