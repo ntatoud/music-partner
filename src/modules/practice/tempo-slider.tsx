@@ -1,3 +1,4 @@
+import { useHydrated } from "@tanstack/react-router";
 import { MinusIcon, PlusIcon } from "lucide-react";
 
 import { Button } from "#/components/ui/button.tsx";
@@ -11,36 +12,41 @@ interface TempoSliderProps {
   readonly tempo: number;
 }
 
-export const TempoSlider = ({ onTempoChange, tempo }: TempoSliderProps) => (
-  <div className="flex items-center gap-3">
-    <Button
-      aria-label="Ralentir"
-      disabled={tempo <= SLOWEST}
-      onClick={() => {
-        onTempoChange(tempo - 1);
-      }}
-      size="icon"
-      variant="outline"
-    >
-      <MinusIcon />
-    </Button>
-    <Slider
-      aria-label="Tempo"
-      max={FASTEST}
-      min={SLOWEST}
-      onValueChange={onTempoChange}
-      value={tempo}
-    />
-    <Button
-      aria-label="Accélérer"
-      disabled={tempo >= FASTEST}
-      onClick={() => {
-        onTempoChange(tempo + 1);
-      }}
-      size="icon"
-      variant="outline"
-    >
-      <PlusIcon />
-    </Button>
-  </div>
-);
+export const TempoSlider = ({ onTempoChange, tempo }: TempoSliderProps) => {
+  const hydrated = useHydrated();
+
+  return (
+    <div className="flex items-center gap-3">
+      <Button
+        aria-label="Ralentir"
+        disabled={!hydrated || tempo <= SLOWEST}
+        onClick={() => {
+          onTempoChange(tempo - 1);
+        }}
+        size="icon"
+        variant="outline"
+      >
+        <MinusIcon />
+      </Button>
+      <Slider
+        aria-label="Tempo"
+        disabled={!hydrated}
+        max={FASTEST}
+        min={SLOWEST}
+        onValueChange={onTempoChange}
+        value={tempo}
+      />
+      <Button
+        aria-label="Accélérer"
+        disabled={!hydrated || tempo >= FASTEST}
+        onClick={() => {
+          onTempoChange(tempo + 1);
+        }}
+        size="icon"
+        variant="outline"
+      >
+        <PlusIcon />
+      </Button>
+    </div>
+  );
+};

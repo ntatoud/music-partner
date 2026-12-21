@@ -9,12 +9,41 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as TabsRouteImport } from './routes/_tabs'
+import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
+import { Route as TabsProgressRouteImport } from './routes/_tabs/progress'
+import { Route as TabsSettingsRouteImport } from './routes/_tabs/settings'
+import { Route as TabsTunerRouteImport } from './routes/_tabs/tuner'
+import { Route as SongsSongIdRouteImport } from './routes/songs.$songId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
-const IndexRoute = IndexRouteImport.update({
+const TabsRoute = TabsRouteImport.update({
+  id: '/_tabs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TabsIndexRoute = TabsIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => TabsRoute,
+} as any)
+const TabsProgressRoute = TabsProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => TabsRoute,
+} as any)
+const TabsSettingsRoute = TabsSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => TabsRoute,
+} as any)
+const TabsTunerRoute = TabsTunerRouteImport.update({
+  id: '/tuner',
+  path: '/tuner',
+  getParentRoute: () => TabsRoute,
+} as any)
+const SongsSongIdRoute = SongsSongIdRouteImport.update({
+  id: '/songs/$songId',
+  path: '/songs/$songId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -24,38 +53,107 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof TabsIndexRoute
+  '/progress': typeof TabsProgressRoute
+  '/settings': typeof TabsSettingsRoute
+  '/tuner': typeof TabsTunerRoute
+  '/songs/$songId': typeof SongsSongIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/progress': typeof TabsProgressRoute
+  '/settings': typeof TabsSettingsRoute
+  '/tuner': typeof TabsTunerRoute
+  '/songs/$songId': typeof SongsSongIdRoute
+  '/': typeof TabsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_tabs': typeof TabsRouteWithChildren
+  '/_tabs/progress': typeof TabsProgressRoute
+  '/_tabs/settings': typeof TabsSettingsRoute
+  '/_tabs/tuner': typeof TabsTunerRoute
+  '/songs/$songId': typeof SongsSongIdRoute
+  '/_tabs/': typeof TabsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/progress'
+    | '/settings'
+    | '/tuner'
+    | '/songs/$songId'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/auth/$'
-  id: '__root__' | '/' | '/api/auth/$'
+  to:
+    | '/progress'
+    | '/settings'
+    | '/tuner'
+    | '/songs/$songId'
+    | '/'
+    | '/api/auth/$'
+  id:
+    | '__root__'
+    | '/_tabs'
+    | '/_tabs/progress'
+    | '/_tabs/settings'
+    | '/_tabs/tuner'
+    | '/songs/$songId'
+    | '/_tabs/'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  TabsRoute: typeof TabsRouteWithChildren
+  SongsSongIdRoute: typeof SongsSongIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_tabs': {
+      id: '/_tabs'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof TabsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_tabs/': {
+      id: '/_tabs/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof TabsIndexRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/_tabs/progress': {
+      id: '/_tabs/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof TabsProgressRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/_tabs/settings': {
+      id: '/_tabs/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof TabsSettingsRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/_tabs/tuner': {
+      id: '/_tabs/tuner'
+      path: '/tuner'
+      fullPath: '/tuner'
+      preLoaderRoute: typeof TabsTunerRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/songs/$songId': {
+      id: '/songs/$songId'
+      path: '/songs/$songId'
+      fullPath: '/songs/$songId'
+      preLoaderRoute: typeof SongsSongIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -68,8 +166,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface TabsRouteChildren {
+  TabsProgressRoute: typeof TabsProgressRoute
+  TabsSettingsRoute: typeof TabsSettingsRoute
+  TabsTunerRoute: typeof TabsTunerRoute
+  TabsIndexRoute: typeof TabsIndexRoute
+}
+
+const TabsRouteChildren: TabsRouteChildren = {
+  TabsProgressRoute: TabsProgressRoute,
+  TabsSettingsRoute: TabsSettingsRoute,
+  TabsTunerRoute: TabsTunerRoute,
+  TabsIndexRoute: TabsIndexRoute,
+}
+
+const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  TabsRoute: TabsRouteWithChildren,
+  SongsSongIdRoute: SongsSongIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
