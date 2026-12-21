@@ -46,6 +46,7 @@ Import `defineConfig` from `vite-plus` and test helpers from `vite-plus/test`.
 - **This repo is public.** No secret, no copyrighted score, tab or recording, and nothing private in an issue or a PR.
 
 - **The database schema is SQL.** Add a numbered file to `db/migrations`, never edit one already merged, and add the columns you read to `src/server/database.ts`. Void applies them on `vp dev` and on deploy.
+- **Components run on UI SDK, not Radix.** Use the `ui-sdk` skill before you add or change one. `vp install` links it from the package, so it matches the installed version. In modules, use `src/components/ui` rather than `@ui-sdk/react`. Where the skill disagrees with this file or `test-first`, they win.
 - **Each server setting goes in `env.ts`.** Local values go in `.env`. Void refuses any other `.env.*` file.
 
 ## Working together
