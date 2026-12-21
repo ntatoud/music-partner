@@ -24,3 +24,6 @@ coverage
 # Playwright
 test-results
 playwright-report
+
+# Cloudflare resource IDs are restored from the production environment.
+/void.lock.json

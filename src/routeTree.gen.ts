@@ -14,6 +14,7 @@ import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
 import { Route as TabsProgressRouteImport } from './routes/_tabs/progress'
 import { Route as TabsSettingsRouteImport } from './routes/_tabs/settings'
 import { Route as TabsTunerRouteImport } from './routes/_tabs/tuner'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as SongsSongIdRouteImport } from './routes/songs.$songId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
@@ -41,6 +42,11 @@ const TabsTunerRoute = TabsTunerRouteImport.update({
   path: '/tuner',
   getParentRoute: () => TabsRoute,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SongsSongIdRoute = SongsSongIdRouteImport.update({
   id: '/songs/$songId',
   path: '/songs/$songId',
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
   '/tuner': typeof TabsTunerRoute
+  '/api/health': typeof ApiHealthRoute
   '/songs/$songId': typeof SongsSongIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -64,6 +71,7 @@ export interface FileRoutesByTo {
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
   '/tuner': typeof TabsTunerRoute
+  '/api/health': typeof ApiHealthRoute
   '/songs/$songId': typeof SongsSongIdRoute
   '/': typeof TabsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -74,6 +82,7 @@ export interface FileRoutesById {
   '/_tabs/progress': typeof TabsProgressRoute
   '/_tabs/settings': typeof TabsSettingsRoute
   '/_tabs/tuner': typeof TabsTunerRoute
+  '/api/health': typeof ApiHealthRoute
   '/songs/$songId': typeof SongsSongIdRoute
   '/_tabs/': typeof TabsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/settings'
     | '/tuner'
+    | '/api/health'
     | '/songs/$songId'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
@@ -92,6 +102,7 @@ export interface FileRouteTypes {
     | '/progress'
     | '/settings'
     | '/tuner'
+    | '/api/health'
     | '/songs/$songId'
     | '/'
     | '/api/auth/$'
@@ -101,6 +112,7 @@ export interface FileRouteTypes {
     | '/_tabs/progress'
     | '/_tabs/settings'
     | '/_tabs/tuner'
+    | '/api/health'
     | '/songs/$songId'
     | '/_tabs/'
     | '/api/auth/$'
@@ -108,6 +120,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   TabsRoute: typeof TabsRouteWithChildren
+  ApiHealthRoute: typeof ApiHealthRoute
   SongsSongIdRoute: typeof SongsSongIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -149,6 +162,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TabsTunerRouteImport
       parentRoute: typeof TabsRoute
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/songs/$songId': {
       id: '/songs/$songId'
       path: '/songs/$songId'
@@ -184,6 +204,7 @@ const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   TabsRoute: TabsRouteWithChildren,
+  ApiHealthRoute: ApiHealthRoute,
   SongsSongIdRoute: SongsSongIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
