@@ -3,13 +3,13 @@ dist
 .output
 .tanstack
 .void
+.cloudflare
 .wrangler
 .vitest
 coverage
 
 .env
 .env.*
-!.env.example
 .dev.vars
 *.local
 
@@ -17,3 +17,10 @@ coverage
 .DS_Store
 .idea
 .vscode
+
+# Written by Void at build
+.void-wrangler.jsonc
+
+# Playwright
+test-results
+playwright-report

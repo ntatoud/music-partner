@@ -2,7 +2,7 @@
 
 A web app to learn and practise music, guitar first. It shows what to play, listens through the microphone, and says whether the note or chord was right. It must work on an iPhone, a Samsung tablet and a MacBook.
 
-There is no app code yet: this repo holds the tooling and the rules. The stack and the reasons for it are in `docs/adr/`.
+The stack and the reasons for it are in `docs/adr/`.
 
 This file is for every agent and every human. `CLAUDE.md` only imports it, and `.claude/skills` links to `.agents/skills`: write rules here, never in a file one tool alone reads.
 
@@ -16,7 +16,9 @@ Every tool runs through the `vp` CLI (Vite+), the package manager included.
 | `vp check <paths>` | Format, lint and types |
 | `vp run fix` | Fixes format and lint |
 | `vp test <files>` | Tests |
-| `vp run ready` | Everything CI runs. Run it before every push. |
+| `vp run ready` | Build, check and unit tests. Run it before every push. |
+| `vp run e2e --project=chromium` | Browser tests, with a guitar recording as the microphone. CI also runs `webkit`. |
+| `vp dev` | The app on `http://localhost:3000` |
 | `vp add <package>` | Adds a dependency |
 
 Import `defineConfig` from `vite-plus` and test helpers from `vite-plus/test`.
@@ -41,6 +43,9 @@ Import `defineConfig` from `vite-plus` and test helpers from `vite-plus/test`.
 - **The microphone does not tell the string.** The same note exists at several places on the neck: say "right note", never "right position".
 - **The audio thread must not wait.** No allocation, I/O or lock in the code of an AudioWorklet's `process`.
 - **This repo is public.** No secret, no copyrighted score, tab or recording, and nothing private in an issue or a PR.
+
+- **The database schema is SQL.** Add a numbered file to `db/migrations`, never edit one already merged, and add the columns you read to `src/server/database.ts`. Void applies them on `vp dev` and on deploy.
+- **Each server setting goes in `env.ts`.** Local values go in `.env`. Void refuses any other `.env.*` file.
 
 ## Working together
 

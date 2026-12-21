@@ -7,20 +7,39 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "prepare": "vp config --no-agent",
+    "prepare": "vp config --no-agent && void prepare",
+    "dev": "vp dev",
     "fix": "vp check --fix",
-    "ready": "vp check && vp test --passWithNoTests"
+    "e2e": "playwright test",
+    "ready": "vp build && vp check && vp test"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "better-auth": "1.7.31",
+    "kysely": "0.29.10",
+    "kysely-d1": "0.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@interfere/landmines": "0.4.0",
+    "@playwright/test": "1.66.1",
     "@shadcn/lint": "0.2.5",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "oxlint-plugin-react-doctor": "0.9.23",
     "oxlint-tsgolint": "7.0.2009",
+    "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "ultracite": "8.3.2",
-    "vite-plus": "1.9.0"
+    "vite-plus": "1.11.1",
+    "void": "1.18.1"
   },
   "engines": {
     "node": ">=24.22.3"
