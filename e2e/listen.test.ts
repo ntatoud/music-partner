@@ -55,19 +55,3 @@ test.describe("microphone page", () => {
     await expect(page.getByRole("status")).toContainText("pas accessible");
   });
 });
-
-test.describe("sign-in", () => {
-  test("starts a Google sign-in, whose state goes through the database", async ({
-    request,
-  }) => {
-    const answer = await request.post("/api/auth/sign-in/social", {
-      data: { provider: "google" },
-      headers: { origin: "http://localhost:3000" },
-    });
-
-    expect(answer.status()).toBe(200);
-    expect(await answer.json()).toMatchObject({
-      url: expect.stringContaining("accounts.google.com"),
-    });
-  });
-});

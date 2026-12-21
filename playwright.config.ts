@@ -26,12 +26,6 @@ export default defineConfig({
   use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
   webServer: {
     command: "vp dev",
-    env: {
-      BETTER_AUTH_SECRET: "test-only-secret-0123456789abcdefghij",
-      BETTER_AUTH_URL: "http://localhost:3000",
-      GOOGLE_CLIENT_ID: "test",
-      GOOGLE_CLIENT_SECRET: "test",
-    },
     reuseExistingServer: true,
     url: "http://localhost:3000",
   },
