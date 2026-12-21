@@ -7,6 +7,7 @@
 
 # Lint, format, types, tests, build
 *.config.* @ntatoud @NolanNtrg
+/lint/ @ntatoud @NolanNtrg
 .oxlintrc* @ntatoud @NolanNtrg
 .oxfmtrc* @ntatoud @NolanNtrg
 tsconfig*.json @ntatoud @NolanNtrg

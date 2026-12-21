@@ -1,8 +1,18 @@
 overrides:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
-  oxlint: 1.96.0
-  oxfmt: 0.81.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  oxlint: 1.98.0
+  oxfmt: 0.83.0
 
 permissions:
   ultracite:
     skills: false
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/react-start":
+    skills: false
+  void:
+    skills: false
+
+allowBuilds:
+  esbuild: true
+  workerd: true

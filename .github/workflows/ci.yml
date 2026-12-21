@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ready:
-    name: Ready
+  static:
+    name: Static and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,3 +24,33 @@ jobs:
           node-version: "24"
           cache: true
       - run: vp run ready
+
+  browser:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: "24"
+          cache: true
+      - run: vp exec playwright install --with-deps ${{ matrix.browser }}
+      - run: vp run e2e --project=${{ matrix.browser }} --forbid-only
+
+  # The check branch protection requires: add every new job to `needs`.
+  ready:
+    name: Ready
+    if: always()
+    needs: [static, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check every job passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS" | jq -e 'all(.[]; .result == "success")'
