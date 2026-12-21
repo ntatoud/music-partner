@@ -9,18 +9,12 @@ A web app to learn and practise music, guitar first. So far it has one page, whi
 Install [Vite+](https://viteplus.dev/guide/), then:
 
 ```sh
+cp env.example .env
 vp install
 vp dev
 ```
 
-The microphone page works as is. Sign-in needs a `.env` file; without the Google values it stays off:
-
-```sh
-BETTER_AUTH_SECRET=   # openssl rand -base64 32
-BETTER_AUTH_URL=http://localhost:3000
-GOOGLE_CLIENT_ID=     # https://console.cloud.google.com/apis/credentials
-GOOGLE_CLIENT_SECRET=
-```
+The microphone page works as is. Sign-in stays off until you fill in the Google values in `.env`. The file is not called `.env.example` because Void refuses that name.
 
 - [AGENTS.md](AGENTS.md): the rules, for humans and agents alike
 - [docs/adr](docs/adr): the decisions and their reasons
