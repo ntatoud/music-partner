@@ -1,4 +1,4 @@
-import type { Reading } from "#/audio/listener.ts";
+import type { Reading } from "#/audio/realtime/listener.ts";
 import { midiFromFrequency } from "#/music/pitch.ts";
 
 const SILENCE = 0.005;
@@ -13,44 +13,61 @@ export interface HeardNote {
   delay: number;
 }
 
-/** Turns readings into notes: each call answers the note that just started. */
-export const createNoteTracker = () => {
-  let envelope = 0;
-  let attackedAt = 0;
-  let candidate = 0;
-  let steady = 0;
-  let current = 0;
+export interface NoteTracking {
+  readonly attackedAt: number;
+  readonly candidate: number | undefined;
+  readonly current: number | undefined;
+  readonly envelope: number;
+  /** The note this reading made certain, if any. */
+  readonly started: HeardNote | undefined;
+  readonly steadyReadings: number;
+}
 
-  return ({ frequency, level, time }: Reading): HeardNote | undefined => {
-    const attacked = level > Math.max(envelope, SILENCE) * ATTACK_RATIO;
+export const SILENT: NoteTracking = {
+  attackedAt: 0,
+  candidate: undefined,
+  current: undefined,
+  envelope: 0,
+  started: undefined,
+  steadyReadings: 0,
+};
 
-    envelope = Math.max(level, envelope * DECAY_ACROSS_LOWEST_PERIOD);
+/** Follows the notes played, one reading after the other. */
+export const trackNote = (
+  before: NoteTracking,
+  { frequency, level, time }: Reading
+): NoteTracking => {
+  const attacked = level > Math.max(before.envelope, SILENCE) * ATTACK_RATIO;
 
-    if (attacked) {
-      attackedAt = time;
-    }
+  const envelope = Math.max(
+    level,
+    before.envelope * DECAY_ACROSS_LOWEST_PERIOD
+  );
 
-    if (attacked || envelope < SILENCE) {
-      current = 0;
-      steady = 0;
-    }
+  const silent = envelope < SILENCE;
+  const fresh = attacked || silent;
+  const attackedAt = attacked ? time : before.attackedAt;
+  const current = fresh ? undefined : before.current;
 
-    const midi = frequency === 0 ? 0 : midiFromFrequency(frequency);
+  const candidate = frequency === 0 ? undefined : midiFromFrequency(frequency);
 
-    steady = midi === candidate ? steady + 1 : 1;
-    candidate = midi;
+  const steadyReadings =
+    !fresh && candidate === before.candidate ? before.steadyReadings + 1 : 1;
 
-    if (
-      midi === 0 ||
-      midi === current ||
-      steady < STEADY_READINGS ||
-      envelope < SILENCE
-    ) {
-      return undefined;
-    }
+  const started =
+    candidate !== undefined &&
+    candidate !== current &&
+    steadyReadings >= STEADY_READINGS &&
+    !silent
+      ? { delay: time - attackedAt, midi: candidate }
+      : undefined;
 
-    current = midi;
-
-    return { delay: time - attackedAt, midi };
+  return {
+    attackedAt,
+    candidate,
+    current: started?.midi ?? current,
+    envelope,
+    started,
+    steadyReadings,
   };
 };

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { openMicrophone } from "#/audio/microphone.ts";
 import type { Microphone } from "#/audio/microphone.ts";
-import { createNoteTracker } from "#/audio/note-tracker.ts";
+import { SILENT, trackNote } from "#/audio/note-tracker.ts";
 import type { HeardNote } from "#/audio/note-tracker.ts";
 import { noteName, octave } from "#/music/pitch.ts";
 
@@ -38,6 +38,7 @@ const buttonClass =
 export const ListenPage = () => {
   const hydrated = useHydrated();
   const microphone = useRef<Microphone>(undefined);
+  const tracking = useRef(SILENT);
   const [status, setStatus] = useState<Status>("off");
   const [note, setNote] = useState<HeardNote>();
   const [roundTrip, setRoundTrip] = useState<RoundTrip>();
@@ -52,14 +53,14 @@ export const ListenPage = () => {
   const start = async () => {
     setStatus("opening");
 
-    const track = createNoteTracker();
+    tracking.current = SILENT;
 
     try {
       microphone.current = await openMicrophone((reading) => {
-        const heard = track(reading);
+        tracking.current = trackNote(tracking.current, reading);
 
-        if (heard !== undefined) {
-          setNote(heard);
+        if (tracking.current.started !== undefined) {
+          setNote(tracking.current.started);
         }
       });
       setStatus("listening");

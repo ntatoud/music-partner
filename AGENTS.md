@@ -41,7 +41,7 @@ Import `defineConfig` from `vite-plus` and test helpers from `vite-plus/test`.
 - **Free hosting is a constraint.** The Cloudflare free plan gives 10 ms of CPU per request: no heavy work on the server, and no password hashing.
 - **You cannot hear.** Prove an audio change with a test against a recording and its expected notes, never with "it sounds right". A synthetic tone alone is not proof.
 - **The microphone does not tell the string.** The same note exists at several places on the neck: say "right note", never "right position".
-- **The audio thread must not wait.** No allocation, I/O or lock in the code of an AudioWorklet's `process`.
+- **The audio thread must not wait.** Its code lives in `src/audio/realtime`: no allocation, I/O or lock there once it runs. That is why it alone may use `let`; everywhere else, lint asks for `const` and pure functions. Do not move code there to escape the rule, nor hide a `let` in a mutable object.
 - **This repo is public.** No secret, no copyrighted score, tab or recording, and nothing private in an issue or a PR.
 
 - **The database schema is SQL.** Add a numbered file to `db/migrations`, never edit one already merged, and add the columns you read to `src/server/database.ts`. Void applies them on `vp dev` and on deploy.

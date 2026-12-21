@@ -1,4 +1,4 @@
-import { createListener } from "#/audio/listener.ts";
+import { createListener } from "#/audio/realtime/listener.ts";
 
 declare const sampleRate: number;
 

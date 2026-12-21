@@ -1,4 +1,4 @@
-import { detectPitch, frameLength } from "#/audio/detect-pitch.ts";
+import { detectPitch, frameLength } from "#/audio/realtime/detect-pitch.ts";
 
 const TARGET_RATE = 12_000;
 const HOP = 64;

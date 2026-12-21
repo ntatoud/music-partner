@@ -72,6 +72,7 @@ export default defineConfig({
     ...reactDoctor.jsPlugins,
     ...shadcn.jsPlugins,
     ...landmines.jsPlugins,
+    "./lint/plugin.ts",
   ],
   options: { typeAware: true, typeCheck: true },
   overrides: [
@@ -92,6 +93,7 @@ export default defineConfig({
     layer("ui", [...serverOnly, "#/server/*", "#/routes/*"]),
     layer("server", ["#/audio/*", "#/ui/*", "#/routes/*"]),
     layer("routes", serverOnly),
+    { files: ["src/audio/realtime/**"], rules: { "local/no-let": "off" } },
     {
       // WARNING: sorting a route's option keys breaks TanStack's type inference.
       files: ["src/routes/**"],
@@ -100,6 +102,7 @@ export default defineConfig({
   ],
   rules: {
     ...landminesRules,
+    "local/no-let": "error",
     "landmines/no-comments": ["error", { allow: ["WARNING", "SAFETY"] }],
   },
   settings: jsPluginSettings,

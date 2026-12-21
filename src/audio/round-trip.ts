@@ -1,4 +1,4 @@
-import type { Reading } from "#/audio/listener.ts";
+import type { Reading } from "#/audio/realtime/listener.ts";
 
 export const BEEP_GAP = 0.6;
 const NOISE_RATIO = 4;

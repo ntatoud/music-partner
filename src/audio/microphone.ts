@@ -1,6 +1,6 @@
 // oxlint-disable-next-line import/default -- Vite makes the default export of a ?url import
-import workletUrl from "#/audio/listen.worklet.ts?worker&url";
-import type { Reading } from "#/audio/listener.ts";
+import workletUrl from "#/audio/realtime/listen.worklet.ts?worker&url";
+import type { Reading } from "#/audio/realtime/listener.ts";
 import { BEEP_GAP, medianRoundTrip } from "#/audio/round-trip.ts";
 
 const BEEPS = 5;

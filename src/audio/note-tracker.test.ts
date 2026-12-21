@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { createListener } from "#/audio/listener.ts";
-import { createNoteTracker } from "#/audio/note-tracker.ts";
+import { SILENT, trackNote } from "#/audio/note-tracker.ts";
 import type { HeardNote } from "#/audio/note-tracker.ts";
+import { createListener } from "#/audio/realtime/listener.ts";
+import type { Reading } from "#/audio/realtime/listener.ts";
 
 const HEADER_BYTES = 44;
 const SAMPLE_BYTES = 2;
@@ -24,21 +25,38 @@ const readRecording = () => {
   );
 };
 
-const listenTo = (samples: Float32Array) => {
-  const track = createNoteTracker();
-  const heard: HeardNote[] = [];
+const readingsOf = (samples: Float32Array) => {
+  const readings: Reading[] = [];
 
   const listen = createListener(RATE, (reading) => {
-    const note = track(reading);
-
-    if (note !== undefined) {
-      heard.push(note);
-    }
+    readings.push({ ...reading });
   });
 
-  for (let start = 0; start < samples.length; start += BLOCK) {
-    listen(samples.subarray(start, start + BLOCK));
+  const blocks = Array.from(
+    { length: Math.ceil(samples.length / BLOCK) },
+    (_, block) => samples.subarray(block * BLOCK, (block + 1) * BLOCK)
+  );
+
+  for (const block of blocks) {
+    listen(block);
   }
+
+  return readings;
+};
+
+const listenTo = (samples: Float32Array) => {
+  const heard: HeardNote[] = [];
+
+  // oxlint-disable-next-line unicorn/no-array-reduce -- each reading needs the state the last one left
+  readingsOf(samples).reduce((before, reading) => {
+    const after = trackNote(before, reading);
+
+    if (after.started !== undefined) {
+      heard.push(after.started);
+    }
+
+    return after;
+  }, SILENT);
 
   return heard;
 };
