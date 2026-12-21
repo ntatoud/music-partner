@@ -69,41 +69,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: bash .github/scripts/should-deploy.sh "$BEFORE" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
-  production:
+  deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.ready.outputs.deploy == 'true'
     needs: ready
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment: production
-    concurrency:
-      group: cloudflare-production
-      queue: max
-    env:
-      CLOUDFLARE_WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Reject stale releases, including retried production jobs
-        run: bash .github/scripts/should-deploy.sh "$GITHUB_SHA" origin/main | grep -qx 'deploy=false'
-      - name: Restore provisioned resources
-        env:
-          VOID_LOCK_JSON: ${{ vars.VOID_LOCK_JSON }}
-        run: |
-          : "${CLOUDFLARE_WORKERS_SUBDOMAIN:?See docs/deployment.md}"
-          printf '%s\n' "${VOID_LOCK_JSON:?See docs/deployment.md}" > void.lock.json
-          jq -e 'any(.resolved.d1_databases[]; .binding == "DB" and (.database_id | length > 0))' void.lock.json
-      - uses: voidzero-dev/setup-vp@v1.22.0
-        with:
-          node-version: "24"
-          cache: true
-      - name: Apply migrations and publish the Worker
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          : "${CLOUDFLARE_ACCOUNT_ID:?}" "${CLOUDFLARE_API_TOKEN:?}"
-          vp exec void deploy --platform cloudflare
-      - name: Check HTTPS and D1
-        run: bash .github/scripts/smoke.sh
+    uses: ./.github/workflows/deploy.yml

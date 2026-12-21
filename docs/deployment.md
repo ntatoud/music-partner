@@ -63,7 +63,7 @@ The lock is kept outside this public repo. Save an owner-controlled copy with th
 
 ## Every push to main
 
-PRs run local migrations, build, checks, unit tests and Chromium/WebKit tests. Only a successful Ready job on main can start production. The workflow compares the whole push. Changes confined to docs, root Markdown or agent skills skip publication. Production jobs queue one at a time. An older rerun cannot replace newer app code. The token is only passed to the Void deployment step.
+PRs run local migrations, build, checks, unit tests and Chromium/WebKit tests. After Ready succeeds on a push to main, `ci.yml` calls `deploy.yml` through `workflow_call` for the same commit. Ready compares the whole push. Changes confined to docs, root Markdown or agent skills skip publication. Production jobs queue one at a time. An older rerun cannot replace newer app code. The token is only passed to the Void deployment step.
 
 The final step retries HTTPS checks for the song library and `/api/health`. The latter checks the migrated user table without reading records. It returns a generic 503 on failure. A failed smoke test marks the run red and leaves the published version in place. Check the production job separately from Ready.
 
