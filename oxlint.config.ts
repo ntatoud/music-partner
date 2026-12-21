@@ -54,6 +54,7 @@ const frameworks = [
   "kysely-d1",
   "better-auth",
   "better-auth/*",
+  "@ui-sdk/**",
 ];
 
 const serverOnly = [
@@ -84,14 +85,34 @@ export default defineConfig({
     },
     layer("music", [
       ...frameworks,
-      "#/audio/*",
-      "#/ui/*",
-      "#/server/*",
-      "#/routes/*",
+      "#/audio/**",
+      "#/components/**",
+      "#/modules/**",
+      "#/server/**",
+      "#/routes/**",
     ]),
-    layer("audio", [...frameworks, "#/ui/*", "#/server/*", "#/routes/*"]),
-    layer("ui", [...serverOnly, "#/server/*", "#/routes/*"]),
-    layer("server", ["#/audio/*", "#/ui/*", "#/routes/*"]),
+    layer("audio", [
+      ...frameworks,
+      "#/components/**",
+      "#/modules/**",
+      "#/server/**",
+      "#/routes/**",
+    ]),
+    layer("components/ui", [
+      ...serverOnly,
+      "#/music/**",
+      "#/audio/**",
+      "#/modules/**",
+      "#/server/**",
+      "#/routes/**",
+    ]),
+    layer("modules", [...serverOnly, "#/server/**", "#/routes/**"]),
+    layer("server", [
+      "#/audio/**",
+      "#/components/**",
+      "#/modules/**",
+      "#/routes/**",
+    ]),
     layer("routes", serverOnly),
     { files: ["src/audio/realtime/**"], rules: { "local/no-let": "off" } },
     {

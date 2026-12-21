@@ -29,7 +29,8 @@ Import `defineConfig` from `vite-plus` and test helpers from `vite-plus/test`.
 | --- | --- | --- |
 | `src/music` | The song model: notes, chords, rests, durations. Pure TS. | nothing of the app |
 | `src/audio` | Microphone, detection, metronome, sound. Pure TS. | `music` |
-| `src/ui` | React components | `music`, `audio` |
+| `src/components/ui` | shadcn components, with nothing musical in them | nothing of the app |
+| `src/modules/<module>` | The React components of one part of the app, such as `tuner` | `music`, `audio`, `components/ui` |
 | `src/server` | Database, auth, server functions | `music` |
 | `src/routes` | TanStack Start routes, kept thin | all of them |
 
