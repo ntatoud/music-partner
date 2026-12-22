@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { Choice } from "#/modules/editor/choice.tsx";
 import { Dictation } from "#/modules/editor/dictation.tsx";
+import { FileImport } from "#/modules/editor/file-import.tsx";
 import { NotePalette } from "#/modules/editor/note-palette.tsx";
 import { Recorder } from "#/modules/editor/recorder.tsx";
 import type { Song, SongEvent } from "#/music/song/song.ts";
@@ -11,6 +12,7 @@ const WAYS = [
   { name: "Accords", value: "chords" },
   { name: "Dicter", value: "words" },
   { name: "Guitare", value: "guitar" },
+  { name: "Fichier", value: "file" },
 ];
 
 interface AddPanelProps {
@@ -43,6 +45,7 @@ export const AddPanel = ({ index, onAdd, song }: AddPanelProps) => {
       </div>
       {way === "words" && <Dictation index={index} onAdd={onAdd} song={song} />}
       {way === "guitar" && <Recorder onAdd={onAdd} song={song} />}
+      {way === "file" && <FileImport onAdd={onAdd} song={song} />}
       {(way === "notes" || way === "chords") && (
         <NotePalette
           index={index}
