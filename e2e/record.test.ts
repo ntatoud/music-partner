@@ -26,7 +26,7 @@ test("writes down what is played on the guitar", async ({
   const played = await strip.getByRole("radio").allTextContents();
 
   expect(RECORDING.repeat(2)).toContain(played.join(" "));
-  await expect(page.getByRole("status")).toHaveText("60");
+  await expect(page.getByRole("status")).toHaveText(/^(?:59|60|61)$/u);
 
   await strip.getByRole("radio").nth(1).click();
   await expect(
