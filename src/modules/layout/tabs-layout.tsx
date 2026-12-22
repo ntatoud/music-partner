@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import {
   BookOpenIcon,
   ChartNoAxesColumnIcon,
@@ -20,6 +20,7 @@ export const TabsLayout = ({ children }: { readonly children: ReactNode }) => (
   <div className="flex min-h-dvh flex-col-reverse sm:flex-row">
     <nav
       aria-label="Principale"
+      data-hydrated={useHydrated()}
       className="bg-background sticky bottom-0 flex border-t sm:top-0 sm:h-dvh sm:flex-col sm:border-t-0 sm:border-r sm:p-2"
     >
       {TABS.map(({ Icon, label, to }) => (

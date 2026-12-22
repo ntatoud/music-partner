@@ -23,6 +23,10 @@ test("plays the chosen note or chord and shows where it is", async ({
   const started = async () => await page.evaluate(() => window.notesStarted);
 
   await page.goto("/");
+  await expect(page.getByRole("navigation")).toHaveAttribute(
+    "data-hydrated",
+    "true"
+  );
   await page.getByRole("link", { name: "Dictionnaire" }).click();
 
   const note = page.getByRole("button", { exact: true, name: "Mi4" });
