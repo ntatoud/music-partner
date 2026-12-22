@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
+  BookOpenIcon,
   ChartNoAxesColumnIcon,
   MicIcon,
   MusicIcon,
@@ -9,6 +10,7 @@ import type { ReactNode } from "react";
 
 const TABS = [
   { Icon: MusicIcon, label: "Morceaux", to: "/" },
+  { Icon: BookOpenIcon, label: "Dictionnaire", to: "/dictionary" },
   { Icon: ChartNoAxesColumnIcon, label: "Progrès", to: "/progress" },
   { Icon: MicIcon, label: "Micro", to: "/tuner" },
   { Icon: SettingsIcon, label: "Réglages", to: "/settings" },
@@ -23,7 +25,7 @@ export const TabsLayout = ({ children }: { readonly children: ReactNode }) => (
       {TABS.map(({ Icon, label, to }) => (
         <Link
           activeOptions={{ exact: true }}
-          className="text-muted-foreground aria-[current=page]:text-foreground aria-[current=page]:bg-muted flex flex-1 flex-col items-center gap-1 py-2 sm:flex-none sm:rounded-lg sm:px-3"
+          className="text-muted-foreground aria-[current=page]:text-foreground aria-[current=page]:bg-muted flex flex-1 flex-col items-center gap-1 py-2 max-sm:text-xs sm:flex-none sm:rounded-lg sm:px-3"
           key={to}
           to={to}
         >

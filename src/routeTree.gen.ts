@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TabsRouteImport } from './routes/_tabs'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
+import { Route as TabsDictionaryRouteImport } from './routes/_tabs/dictionary'
 import { Route as TabsProgressRouteImport } from './routes/_tabs/progress'
 import { Route as TabsSettingsRouteImport } from './routes/_tabs/settings'
 import { Route as TabsTunerRouteImport } from './routes/_tabs/tuner'
@@ -24,6 +25,11 @@ const TabsRoute = TabsRouteImport.update({
 const TabsIndexRoute = TabsIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => TabsRoute,
+} as any)
+const TabsDictionaryRoute = TabsDictionaryRouteImport.update({
+  id: '/dictionary',
+  path: '/dictionary',
   getParentRoute: () => TabsRoute,
 } as any)
 const TabsProgressRoute = TabsProgressRouteImport.update({
@@ -54,6 +60,7 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof TabsIndexRoute
+  '/dictionary': typeof TabsDictionaryRoute
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
   '/tuner': typeof TabsTunerRoute
@@ -61,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
+  '/dictionary': typeof TabsDictionaryRoute
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
   '/tuner': typeof TabsTunerRoute
@@ -71,6 +79,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_tabs': typeof TabsRouteWithChildren
+  '/_tabs/dictionary': typeof TabsDictionaryRoute
   '/_tabs/progress': typeof TabsProgressRoute
   '/_tabs/settings': typeof TabsSettingsRoute
   '/_tabs/tuner': typeof TabsTunerRoute
@@ -82,6 +91,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/dictionary'
     | '/progress'
     | '/settings'
     | '/tuner'
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/dictionary'
     | '/progress'
     | '/settings'
     | '/tuner'
@@ -98,6 +109,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_tabs'
+    | '/_tabs/dictionary'
     | '/_tabs/progress'
     | '/_tabs/settings'
     | '/_tabs/tuner'
@@ -126,6 +138,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof TabsIndexRouteImport
+      parentRoute: typeof TabsRoute
+    }
+    '/_tabs/dictionary': {
+      id: '/_tabs/dictionary'
+      path: '/dictionary'
+      fullPath: '/dictionary'
+      preLoaderRoute: typeof TabsDictionaryRouteImport
       parentRoute: typeof TabsRoute
     }
     '/_tabs/progress': {
@@ -167,6 +186,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface TabsRouteChildren {
+  TabsDictionaryRoute: typeof TabsDictionaryRoute
   TabsProgressRoute: typeof TabsProgressRoute
   TabsSettingsRoute: typeof TabsSettingsRoute
   TabsTunerRoute: typeof TabsTunerRoute
@@ -174,6 +194,7 @@ interface TabsRouteChildren {
 }
 
 const TabsRouteChildren: TabsRouteChildren = {
+  TabsDictionaryRoute: TabsDictionaryRoute,
   TabsProgressRoute: TabsProgressRoute,
   TabsSettingsRoute: TabsSettingsRoute,
   TabsTunerRoute: TabsTunerRoute,

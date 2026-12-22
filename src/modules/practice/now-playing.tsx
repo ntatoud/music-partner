@@ -2,11 +2,8 @@ import { cn } from "cn";
 import { CheckIcon, XIcon } from "lucide-react";
 
 import type { Heard } from "#/audio/follow-song.ts";
-import {
-  eventName,
-  heardName,
-  positionText,
-} from "#/modules/practice/labels.ts";
+import { positionText } from "#/modules/guitar/labels.ts";
+import { eventName, heardName } from "#/modules/practice/labels.ts";
 import { comingAfter, positionsOf } from "#/music/song/song.ts";
 import type { Song } from "#/music/song/song.ts";
 

@@ -28,6 +28,8 @@ const SINGLE_SIZE_FROM_AFAR = 0.31;
 const CHORD_SIZE = 0.17;
 const FRET_LABEL_SIZE = 0.2;
 
+const LAST_FRET_WITH_ROOM = 12;
+
 type Kind = "label" | "muted" | "next" | "open" | "play" | "right";
 
 const write = (context: CanvasRenderingContext2D, text: string) => {
@@ -85,6 +87,12 @@ const DRAW: Record<
 
 const isBarre = (positions: readonly Position[]) =>
   positions.length > 1 && positions.every(({ fret }) => fret > 0);
+
+const isChord = (positions: readonly Position[]) =>
+  positions.length > 1 && positions.some(({ finger }) => finger !== undefined);
+
+const hasLabel = (fret: number) =>
+  fret <= LAST_FRET_WITH_ROOM || (fret % 2 === 1 && fret > 13);
 
 const createBarre = (positions: readonly Position[]) => {
   const ends = positions
@@ -170,13 +178,14 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
   const addAll = (
     group: Group,
     positions: readonly Position[],
+    size: number,
     kindOf: (position: Position) => Kind
   ) => {
     for (const position of positions) {
       const marker = createMarker(
         kindOf(position),
         String(position.finger ?? position.fret),
-        positions.length > 1 ? CHORD_SIZE : singleSize
+        size
       );
 
       marker.position.copy(fingerAt(position));
@@ -187,12 +196,15 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
   const addFretLabels = (from: number, to: number) => {
     for (const index of Array.from({ length: to - from + 1 }).keys()) {
       const fret = from + index;
-      const label = createMarker("label", String(fret), FRET_LABEL_SIZE);
 
-      label.position.copy(
-        at(middleOf(fret), -boardHalf(middleOf(fret)) - 0.13, BOARD)
-      );
-      guitar.add(label);
+      if (hasLabel(fret)) {
+        const label = createMarker("label", String(fret), FRET_LABEL_SIZE);
+
+        label.position.copy(
+          at(middleOf(fret), -boardHalf(middleOf(fret)) - 0.13, BOARD)
+        );
+        guitar.add(label);
+      }
     }
   };
 
@@ -207,7 +219,12 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
       }
     }
 
-    addAll(playing, positions, ({ fret }) => (fret === 0 ? "open" : "play"));
+    addAll(
+      playing,
+      positions,
+      positions.length > 1 ? CHORD_SIZE : singleSize,
+      ({ fret }) => (fret === 0 ? "open" : "play")
+    );
 
     if (positions.length > 1) {
       const muted = STRINGS.filter((string) =>
@@ -217,6 +234,7 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
       addAll(
         playing,
         muted.map((string) => ({ fret: 0, string })),
+        CHORD_SIZE,
         () => "muted"
       );
     }
@@ -224,12 +242,22 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
 
   const showComing = (positions: readonly Position[]) => {
     empty(coming);
-    addAll(coming, positions, () => "next");
+    addAll(
+      coming,
+      positions,
+      isChord(positions) ? CHORD_SIZE : singleSize,
+      () => "next"
+    );
   };
 
   const showRight = (positions: readonly Position[]) => {
     empty(cheering);
-    addAll(cheering, positions, () => "right");
+    addAll(
+      cheering,
+      positions,
+      positions.length > 1 ? CHORD_SIZE : singleSize,
+      () => "right"
+    );
   };
 
   const ageRight = (age: number) => {

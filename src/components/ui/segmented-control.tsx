@@ -23,6 +23,7 @@ const itemVariants = cva(
         card: "bg-muted border-muted-foreground/60 data-checked:border-primary rounded-md border-2",
         ghost: "text-muted-foreground rounded-full",
         pill: "bg-muted rounded-full",
+        tab: "bg-muted rounded-full px-4",
       },
     },
   }
