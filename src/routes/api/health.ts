@@ -1,17 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { createDatabase } from "#/server/database.ts";
+import { checkDatabase } from "#/server/health.ts";
 
 const headers = { "Cache-Control": "no-store" };
 
 const check = async () => {
-  try {
-    await createDatabase().selectFrom("user").select("id").limit(0).execute();
+  const result = await checkDatabase();
 
-    return new Response("ok", { headers });
-  } catch {
-    return new Response("unavailable", { headers, status: 503 });
-  }
+  return result.ok
+    ? new Response("ok", { headers })
+    : new Response(result.error, { headers, status: 503 });
 };
 
 export const Route = createFileRoute("/api/health")({
