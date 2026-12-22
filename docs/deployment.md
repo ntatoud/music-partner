@@ -55,10 +55,9 @@ The account owner performs the first publication once, from one clean checkout o
 | Environment setting | Kind | Value |
 | --- | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Secret | Dedicated account-scoped deployment token with Workers Editor and D1 edit access |
-| `CLOUDFLARE_ACCOUNT_ID` | Variable | ID of the deployment account |
 | `CLOUDFLARE_WORKERS_SUBDOMAIN` | Variable | Bare label such as `musicpartner` |
 
-The workflow reads `void.lock.json` from the checked-out commit. Review changes to the account, Worker and D1 identifiers before merging. Check the entire file, including the serialized configuration in `text`, for credentials before committing. Keep generated `.void-wrangler.jsonc` out of Git.
+The workflow sets `CLOUDFLARE_ACCOUNT_ID` from `resolved.account_id` in the checked-out `void.lock.json`. Review changes to the account, Worker and D1 identifiers before merging. Check the entire file, including the serialized configuration in `text`, for credentials before committing. Keep generated `.void-wrangler.jsonc` out of Git.
 
 Keep application secrets in Cloudflare. Rotate a Worker secret with `vp exec void secret put NAME` and verify the app. To rotate the deployment token, replace the GitHub secret, verify a deployment, then revoke the old token.
 

@@ -33,10 +33,11 @@ jobs:
           cache: true
       - name: Apply migrations and publish the Worker
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          : "${CLOUDFLARE_ACCOUNT_ID:?}" "${CLOUDFLARE_API_TOKEN:?}"
+          : "${CLOUDFLARE_API_TOKEN:?}"
+          CLOUDFLARE_ACCOUNT_ID=$(jq -er '.resolved.account_id | select(strings | test("^[0-9a-f]{32}$")) // error("Invalid account ID in void.lock.json")' void.lock.json)
+          export CLOUDFLARE_ACCOUNT_ID
           vp exec void deploy --platform cloudflare
       - name: Check HTTPS and D1
         run: bash .github/scripts/smoke.sh
