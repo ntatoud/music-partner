@@ -32,7 +32,7 @@ export const SongsPage = ({
   const create = () => {
     const song = emptySong();
 
-    if (saveSong(song)) {
+    if (saveSong(song).isOk()) {
       void navigate({ params: { songId: song.id }, to: "/songs/$songId/edit" });
     } else {
       setRefused(true);

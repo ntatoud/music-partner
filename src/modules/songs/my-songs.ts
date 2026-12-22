@@ -1,3 +1,4 @@
+import { Result } from "better-result";
 import { useMemo, useSyncExternalStore } from "react";
 
 import { STANDARD_TUNING } from "#/music/guitar/tuning.ts";
@@ -10,12 +11,10 @@ const EMPTY = "[]";
 export const UNTITLED = "Sans titre";
 
 const read = () => {
-  try {
-    return localStorage.getItem(KEY) ?? EMPTY;
-  } catch {
-    // WARNING: a browser set to block site data throws here; there are no songs then.
-    return EMPTY;
-  }
+  const stored = Result.try(() => localStorage.getItem(KEY) ?? EMPTY);
+
+  // WARNING: a browser set to block site data refuses here; there are no songs then.
+  return stored.isOk() ? stored.value : EMPTY;
 };
 
 const isSong = (value: unknown): value is Song =>
@@ -26,25 +25,20 @@ const isSong = (value: unknown): value is Song =>
   Array.isArray(value.events);
 
 const parse = (stored: string): readonly Song[] => {
-  try {
-    const songs: unknown = JSON.parse(stored);
+  const songs = Result.try(() => {
+    const value: unknown = JSON.parse(stored);
 
-    return Array.isArray(songs) ? songs.filter((song) => isSong(song)) : [];
-  } catch {
-    return [];
-  }
+    return Array.isArray(value) ? value.filter((song) => isSong(song)) : [];
+  });
+
+  return songs.isOk() ? songs.value : [];
 };
 
-const write = (songs: readonly Song[]) => {
-  try {
+const write = (songs: readonly Song[]) =>
+  Result.try(() => {
     localStorage.setItem(KEY, JSON.stringify(songs));
     dispatchEvent(new Event(CHANGED));
-
-    return true;
-  } catch {
-    return false;
-  }
-};
+  });
 
 const subscribe = (onChange: () => void) => {
   const watching = new AbortController();
@@ -66,7 +60,7 @@ export const useMySongs = () => {
   return useMemo(() => parse(stored), [stored]);
 };
 
-/** Replaces the song with the same id, or adds it. False when it is not kept. */
+/** Replaces the song with the same id, or adds it. Fails when it is not kept. */
 export const saveSong = (song: Song) => {
   const songs = parse(read());
   const index = songs.findIndex(({ id }) => id === song.id);

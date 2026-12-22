@@ -15,7 +15,7 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
   const [refused, setRefused] = useState(false);
 
   const change = (changes: Partial<Song>) => {
-    setRefused(!saveSong({ ...song, ...changes }));
+    setRefused(saveSong({ ...song, ...changes }).isErr());
   };
 
   return (
@@ -34,8 +34,11 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
         />
         <DeleteSongButton
           onDelete={() => {
-            setRefused(!deleteSong(song.id));
-            void navigate({ replace: true, to: "/" });
+            if (deleteSong(song.id).isOk()) {
+              void navigate({ replace: true, to: "/" });
+            } else {
+              setRefused(true);
+            }
           }}
           title={song.title}
         />
