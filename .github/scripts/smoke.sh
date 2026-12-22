@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-origin="https://music-partner.${CLOUDFLARE_WORKERS_SUBDOMAIN:?}.workers.dev"
+origin="https://app.${CLOUDFLARE_WORKERS_SUBDOMAIN:?}.workers.dev"
 fetch() {
   local status
   status=$(curl --silent --show-error --max-time 10 --proto '=https' \

@@ -1,6 +1,6 @@
 # Production on Cloudflare
 
-GitHub Actions runs the checks and builds the app. Void publishes the `music-partner` Worker and its static assets to Workers Free. The public origin is `https://music-partner.<subdomain>.workers.dev`. Server code reads D1 through `env.DB`. Audio processing stays in the browser.
+GitHub Actions runs the checks and builds the app. Void publishes the `app` Worker and its static assets to Workers Free. The public origin is `https://app.musicpartner.workers.dev`. Server code reads D1 through `env.DB`. Audio processing stays in the browser.
 
 ## Local development and CI
 
@@ -47,16 +47,16 @@ The account owner performs the first publication once, from one clean checkout o
 
    ```sh
    vp exec void deploy --platform cloudflare
-   CLOUDFLARE_WORKERS_SUBDOMAIN=my-team bash .github/scripts/smoke.sh
+   CLOUDFLARE_WORKERS_SUBDOMAIN=musicpartner bash .github/scripts/smoke.sh
    ```
 
-5. In GitHub, create the `production` environment under Settings → Environments. Restrict deployments to the branch `main`. Leave manual approval off. Configure the following values before merging the workflow. Use the bare subdomain in place of `my-team`.
+5. In GitHub, create the `production` environment under Settings → Environments. Restrict deployments to the branch `main`. Leave manual approval off. Configure the following values before merging the workflow. Use the bare subdomain without the Worker name or domain suffix.
 
 | Environment setting | Kind | Value |
 | --- | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Secret | Dedicated account-scoped deployment token with Workers Editor and D1 edit access |
 | `CLOUDFLARE_ACCOUNT_ID` | Variable | ID of the deployment account |
-| `CLOUDFLARE_WORKERS_SUBDOMAIN` | Variable | Bare label such as `my-team` |
+| `CLOUDFLARE_WORKERS_SUBDOMAIN` | Variable | Bare label such as `musicpartner` |
 | `VOID_LOCK_JSON` | Variable | Entire generated lock as JSON, reviewed for absence of credentials |
 
 The lock is kept outside this public repo. Save an owner-controlled copy with the account ID and subdomain. Update the variable after any intentional resource change. Verify that the DB ID still matches before resuming automation. Keep application secrets in Cloudflare. Rotate a Worker secret with `vp exec void secret put NAME` and verify the app. To rotate the deployment token, replace the GitHub secret, verify a deployment, then revoke the old token.
