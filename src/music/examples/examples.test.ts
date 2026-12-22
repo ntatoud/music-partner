@@ -6,7 +6,7 @@ import { odeToJoy } from "#/music/examples/ode-to-joy.ts";
 import { romance } from "#/music/examples/romance.ts";
 import { midiAt } from "#/music/guitar/tuning.ts";
 import { noteName } from "#/music/pitch.ts";
-import { measureDuration } from "#/music/song/song.ts";
+import { measureDuration, measuresOf } from "#/music/song/song.ts";
 
 const ODE_TO_JOY = [
   "Mi Mi Fa Sol Sol Fa Mi Ré Do Do Ré Mi Mi Ré Ré",
@@ -62,12 +62,22 @@ describe("example songs", () => {
     });
   });
 
-  it.each(EXAMPLES)("$title fills whole measures", ({ events, signature }) => {
-    const total = events
-      .map(({ duration }) => duration)
-      // oxlint-disable-next-line unicorn/no-array-reduce -- a plain sum
-      .reduce((sum, duration) => sum + duration, 0);
+  it.each(EXAMPLES)("$title fills each measure exactly", (song) => {
+    const lengths = Map.groupBy(
+      song.events.map(({ duration }, index) => ({
+        duration,
+        measure: measuresOf(song)[index],
+      })),
+      ({ measure }) => measure
+    );
 
-    expect(total % measureDuration(signature)).toBe(0);
+    for (const events of lengths.values()) {
+      const total = events
+        .map(({ duration }) => duration)
+        // oxlint-disable-next-line unicorn/no-array-reduce -- a plain sum
+        .reduce((sum, duration) => sum + duration, 0);
+
+      expect(total).toBe(measureDuration(song.signature));
+    }
   });
 });

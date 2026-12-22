@@ -1,3 +1,4 @@
+import type { Fingering } from "#/music/guitar/chords.ts";
 import { midiAt } from "#/music/guitar/tuning.ts";
 import type { Position, Tuning } from "#/music/guitar/tuning.ts";
 import { WHOLE } from "#/music/song/duration.ts";
@@ -8,13 +9,9 @@ export interface Note {
   readonly position: Position;
 }
 
-export interface Chord {
+export interface Chord extends Fingering {
   readonly duration: number;
   readonly kind: "chord";
-  /** International spelling, such as "Am": the screen translates it. */
-  readonly name: string;
-  /** A string left out is not played. */
-  readonly positions: readonly Position[];
 }
 
 export interface Rest {
