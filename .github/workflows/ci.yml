@@ -74,6 +74,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'push'
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - id: changes
@@ -86,3 +87,5 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.ready.outputs.deploy == 'true'
     needs: ready
     uses: ./.github/workflows/deploy.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

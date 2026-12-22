@@ -1,3 +1,5 @@
+import { Result } from "better-result";
+
 import type { FretRange, GuitarScene } from "#/modules/guitar/scene.ts";
 
 interface LoadOptions {
@@ -13,18 +15,22 @@ export const loadGuitarScene = async (
   range: FretRange,
   { onFail, onReady, signal }: LoadOptions
 ) => {
-  try {
-    const { createGuitarScene } = await import("#/modules/guitar/scene.ts");
+  const loaded = await Result.tryPromise(
+    async () => await import("#/modules/guitar/scene.ts")
+  );
 
-    if (!signal.aborted) {
-      const scene = createGuitarScene(container, range);
+  if (signal.aborted) {
+    return;
+  }
 
-      signal.addEventListener("abort", scene.dispose, { once: true });
-      onReady(scene);
-    }
-  } catch {
-    if (!signal.aborted) {
-      onFail();
-    }
+  const scene = loaded.isOk()
+    ? Result.try(() => loaded.value.createGuitarScene(container, range))
+    : loaded;
+
+  if (scene.isOk()) {
+    signal.addEventListener("abort", scene.value.dispose, { once: true });
+    onReady(scene.value);
+  } else {
+    onFail();
   }
 };
