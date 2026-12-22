@@ -25,3 +25,20 @@ export const STANDARD_TUNING: Tuning = {
 
 export const midiAt = (tuning: Tuning, { fret, string }: Position) =>
   tuning[string] + fret;
+
+/** The last fret of the guitar the app draws. */
+export const LAST_FRET = 19;
+
+const STRINGS = [1, 2, 3, 4, 5, 6] as const;
+
+/** Every place that sounds a note up to a fret, the nearest to the nut first. */
+export const placesOf = (
+  tuning: Tuning,
+  midi: number,
+  lastFret: number
+): Position[] =>
+  STRINGS.flatMap((string) => {
+    const fret = midi - tuning[string];
+
+    return fret >= 0 && fret <= lastFret ? [{ fret, string }] : [];
+  }).toSorted((one, other) => one.fret - other.fret);

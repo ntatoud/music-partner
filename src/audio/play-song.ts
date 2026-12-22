@@ -28,7 +28,7 @@ interface PlaySongOptions {
  * from a click: browsers refuse sound otherwise.
  */
 export const playSong = async (
-  song: Song,
+  song: Pick<Song, "events" | "tuning">,
   { getTempo, onEvent, signal, startIndex = 0 }: PlaySongOptions
 ) => {
   const context = new AudioContext();

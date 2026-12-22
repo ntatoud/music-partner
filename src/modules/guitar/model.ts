@@ -34,12 +34,12 @@ import {
   stringY,
 } from "#/modules/guitar/geometry.ts";
 import type { Materials } from "#/modules/guitar/materials.ts";
+import { LAST_FRET } from "#/music/guitar/tuning.ts";
 import type { StringNumber } from "#/music/guitar/tuning.ts";
 
 type Point = readonly [number, number];
 
 const DEPTH = 1;
-const LAST_FRET = 19;
 
 const HALF_BODY: readonly Point[] = [
   [3.62, 0.5],
