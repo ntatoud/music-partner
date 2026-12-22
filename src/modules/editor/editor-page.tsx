@@ -10,9 +10,9 @@ import { useMemo, useState } from "react";
 
 import { Button } from "#/components/ui/button.tsx";
 import { Input } from "#/components/ui/input.tsx";
+import { AddPanel } from "#/modules/editor/add-panel.tsx";
 import { DeleteSongButton } from "#/modules/editor/delete-song-button.tsx";
 import { EventPanel } from "#/modules/editor/event-panel.tsx";
-import { NotePalette } from "#/modules/editor/note-palette.tsx";
 import { usePlayer } from "#/modules/editor/use-player.ts";
 import { useShortcuts } from "#/modules/editor/use-shortcuts.ts";
 import { useUndo } from "#/modules/editor/use-undo.ts";
@@ -55,6 +55,16 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
 
   const remove = () => {
     edit(events.toSpliced(index, 1), index);
+  };
+
+  const add = (added: readonly SongEvent[]) => {
+    const [only] = added;
+
+    edit(events.toSpliced(index + 1, 0, ...added), index + added.length);
+
+    if (only !== undefined && added.length === 1) {
+      preview(only);
+    }
   };
 
   useShortcuts({
@@ -179,14 +189,7 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
           />
         </>
       )}
-      <NotePalette
-        index={index}
-        onAdd={(added) => {
-          edit(events.toSpliced(index + 1, 0, added), index + 1);
-          preview(added);
-        }}
-        song={song}
-      />
+      <AddPanel index={index} onAdd={add} song={song} />
     </main>
   );
 };

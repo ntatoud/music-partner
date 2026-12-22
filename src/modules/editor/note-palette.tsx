@@ -1,23 +1,19 @@
 import { useState } from "react";
 
 import { Button } from "#/components/ui/button.tsx";
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "#/components/ui/segmented-control.tsx";
+import { Choice } from "#/modules/editor/choice.tsx";
+import { topNoteBefore } from "#/modules/editor/melody.ts";
 import { chordName } from "#/modules/guitar/labels.ts";
 import { chordOf, QUALITIES, ROOTS } from "#/music/guitar/chords.ts";
 import { midiOf, noteName } from "#/music/pitch.ts";
 import { QUARTER } from "#/music/song/duration.ts";
 import { nearestMidi, noteAt } from "#/music/song/edit.ts";
-import { midisOf } from "#/music/song/song.ts";
 import type { Song, SongEvent } from "#/music/song/song.ts";
 import { chord, rest } from "#/music/song/write.ts";
 
 const PITCHES = Array.from({ length: 12 }, (_, pitch) => pitch);
 const OCTAVES = [2, 3, 4, 5];
 const NEAREST = "nearest";
-const MIDDLE_C = 60;
 
 const QUALITY_NAMES = {
   "": "Majeur",
@@ -30,59 +26,21 @@ const QUALITY_NAMES = {
   sus4: "sus4",
 };
 
-const topNoteBefore = ({ events, tuning }: Song, index: number) =>
-  events
-    .slice(0, index + 1)
-    .flatMap((event) => midisOf(tuning, event).slice(-1))
-    .at(-1);
-
 interface NotePaletteProps {
   /** The event the new one comes after. */
   readonly index: number;
+  readonly kind: "chords" | "notes";
   readonly onAdd: (event: SongEvent) => void;
   readonly song: Song;
 }
 
-interface ChoiceProps {
-  readonly label: string;
-  readonly onValueChange: (value: string) => void;
-  readonly options: readonly {
-    readonly name: string;
-    readonly value: string;
-  }[];
-  readonly value: string;
-}
-
-const Choice = ({ label, onValueChange, options, value }: ChoiceProps) => (
-  <SegmentedControl
-    aria-label={label}
-    className="-m-0.5 flex-wrap"
-    onValueChange={(next) => {
-      onValueChange(next ?? value);
-    }}
-    value={value}
-  >
-    {options.map((option) => (
-      <SegmentedControlItem
-        className="m-0.5"
-        key={option.value}
-        value={option.value}
-        variant="tab"
-      >
-        {option.name}
-      </SegmentedControlItem>
-    ))}
-  </SegmentedControl>
-);
-
 /** Every note of the neck and every chord the app knows, to add to the song. */
-export const NotePalette = ({ index, onAdd, song }: NotePaletteProps) => {
-  const [kind, setKind] = useState("notes");
+export const NotePalette = ({ index, kind, onAdd, song }: NotePaletteProps) => {
   const [octave, setOctave] = useState(NEAREST);
   const [qualityName, setQualityName] = useState("");
   const duration = song.events[index]?.duration ?? QUARTER;
   const quality = QUALITIES.find((each) => each === qualityName) ?? "";
-  const before = topNoteBefore(song, index) ?? MIDDLE_C;
+  const before = topNoteBefore(song, index);
 
   const noteOf = (pitch: number) => {
     const midi =
@@ -109,21 +67,7 @@ export const NotePalette = ({ index, onAdd, song }: NotePaletteProps) => {
         });
 
   return (
-    <section aria-labelledby="add-title" className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="font-semibold" id="add-title">
-          Ajouter après
-        </h2>
-        <Choice
-          label="Quoi ajouter"
-          onValueChange={setKind}
-          options={[
-            { name: "Notes", value: "notes" },
-            { name: "Accords", value: "chords" },
-          ]}
-          value={kind}
-        />
-      </div>
+    <>
       {kind === "notes" ? (
         <Choice
           label="Octave"
@@ -175,6 +119,6 @@ export const NotePalette = ({ index, onAdd, song }: NotePaletteProps) => {
           Silence
         </Button>
       </div>
-    </section>
+    </>
   );
 };

@@ -143,3 +143,23 @@ test("plays the song from the chosen note and stops at its end", async ({
   await expect(notes.nth(1)).toBeChecked();
   await expect(page.getByRole("button", { name: "Écouter" })).toBeVisible();
 });
+
+test("adds the notes written or dictated as words", async ({ page }) => {
+  const notes = page
+    .getByRole("radiogroup", { name: "Position dans le morceau" })
+    .getByRole("radio");
+
+  await page.getByRole("button", { exact: true, name: "Do" }).click();
+  await page.getByRole("radio", { name: "Dicter" }).click();
+
+  const words = page.getByRole("textbox", { name: "Notes à ajouter" });
+
+  await words.fill("ré mi croche bonjour la mineur");
+  await expect(page.getByRole("alert")).toHaveText("Pas compris : bonjour");
+  await page.getByRole("button", { name: "Ajouter au morceau" }).click();
+  await expect(notes).toHaveText(["Do", "Ré", "Mi", "Lam"]);
+  await expect(words).toHaveValue("");
+
+  await page.getByRole("button", { name: "Annuler la modification" }).click();
+  await expect(notes).toHaveText(["Do"]);
+});
