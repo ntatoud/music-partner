@@ -1,21 +1,83 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { PlayIcon } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Input } from "#/components/ui/input.tsx";
 import { DeleteSongButton } from "#/modules/editor/delete-song-button.tsx";
+import { EventPanel } from "#/modules/editor/event-panel.tsx";
+import { NotePalette } from "#/modules/editor/note-palette.tsx";
+import { usePreview } from "#/modules/editor/use-preview.ts";
 import { BackToSongs } from "#/modules/practice/back-to-songs.tsx";
+import { SongStrip } from "#/modules/practice/song-strip.tsx";
 import { TempoSlider } from "#/modules/practice/tempo-slider.tsx";
 import { deleteSong, saveSong, UNTITLED } from "#/modules/songs/my-songs.ts";
-import type { Song } from "#/music/song/song.ts";
+import { QUARTER } from "#/music/song/duration.ts";
+import { nearestMidi, noteAt } from "#/music/song/edit.ts";
+import { measuresOf, midisOf } from "#/music/song/song.ts";
+import type { Song, SongEvent } from "#/music/song/song.ts";
+import { rest } from "#/music/song/write.ts";
+
+const NONE_RIGHT: ReadonlySet<number> = new Set();
+const MIDDLE_C = 60;
+
+const eventAfter = (
+  { events, tuning }: Song,
+  index: number,
+  pitch: number | undefined
+): SongEvent => {
+  const duration = events[index]?.duration ?? QUARTER;
+
+  const before = events
+    .slice(0, index + 1)
+    .findLast(({ kind }) => kind !== "rest");
+
+  const midi =
+    pitch === undefined
+      ? undefined
+      : nearestMidi(
+          tuning,
+          pitch,
+          before === undefined
+            ? MIDDLE_C
+            : (midisOf(tuning, before).at(-1) ?? MIDDLE_C)
+        );
+
+  return (
+    (midi === undefined ? undefined : noteAt(tuning, midi, duration)) ??
+    rest(duration)
+  );
+};
 
 /** Every change is saved at once: there is nothing to confirm before leaving. */
 export const EditorPage = ({ song }: { readonly song: Song }) => {
   const navigate = useNavigate();
+  const preview = usePreview(song);
   const [refused, setRefused] = useState(false);
+  const [chosen, setChosen] = useState(0);
+  const measures = useMemo(() => measuresOf(song), [song]);
+  const index = Math.min(chosen, song.events.length - 1);
+  const event = song.events[index];
 
   const change = (changes: Partial<Song>) => {
     setRefused(!saveSong({ ...song, ...changes }));
+  };
+
+  const choose = (at: number) => {
+    const now = song.events[at];
+
+    setChosen(at);
+
+    if (now !== undefined) {
+      preview(now);
+    }
+  };
+
+  const add = (pitch: number | undefined) => {
+    const added = eventAfter(song, index, pitch);
+
+    change({ events: song.events.toSpliced(index + 1, 0, added) });
+    setChosen(index + 1);
+    preview(added);
   };
 
   return (
@@ -62,6 +124,27 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
           Jouer ce morceau
         </Link>
       </div>
+      {event !== undefined && (
+        <>
+          <SongStrip
+            disabled={false}
+            index={index}
+            measures={measures}
+            onIndexChange={choose}
+            right={NONE_RIGHT}
+            song={song}
+          />
+          <EventPanel
+            event={event}
+            onDelete={() => {
+              change({ events: song.events.toSpliced(index, 1) });
+              setChosen(index);
+            }}
+            song={song}
+          />
+        </>
+      )}
+      <NotePalette onAdd={add} />
     </main>
   );
 };
