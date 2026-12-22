@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": {
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": ["nodejs_compat"],
+    "name": "app",
+    "preview_urls": false,
+    "routes": [],
+    "workers_dev": true
+  },
+  "resolved": {
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": ["nodejs_compat"],
+    "name": "app",
+    "account_id": "828e5d025198b426e94e0507871a9de4",
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "music-partner-db",
+        "database_id": "d7ebf9ea-7d1b-4477-9dc9-7e1d05ef13f1",
+        "migrations_dir": "./db/migrations"
+      }
+    ],
+    "preview_urls": false,
+    "routes": [],
+    "workers_dev": true
+  },
+  "text": "{\n  \"compatibility_date\": \"2026-12-01\",\n  \"compatibility_flags\": [\n    \"nodejs_compat\"\n  ],\n  \"name\": \"app\",\n  \"account_id\": \"828e5d025198b426e94e0507871a9de4\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"music-partner-db\",\n      \"database_id\": \"d7ebf9ea-7d1b-4477-9dc9-7e1d05ef13f1\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"preview_urls\": false,\n  \"routes\": [],\n  \"workers_dev\": true\n}\n"
+}

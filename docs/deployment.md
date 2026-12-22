@@ -27,7 +27,7 @@ The first migration creates user, session, account and verification. Add migrati
 
 The account owner performs the first publication once, from one clean checkout of the reviewed revision. Obtain approval before publishing. Keep pushes to main on hold during setup. These steps create an empty schema. Recovering existing data requires a separate backup or access to the original D1 database.
 
-1. Choose Workers Free and register a workers.dev subdomain in Cloudflare. Confirm that the Worker name is available. For a replacement account use a fresh directory without an old `void.lock.json`. Check the account and Worker name before making any change. An exported API token or global key overrides the interactive login.
+1. Choose Workers Free and register a workers.dev subdomain in Cloudflare. Confirm that the Worker name is available. For a new account, move the tracked `void.lock.json` outside a dedicated checkout before connecting. Keep the original for recovery. Check the account and Worker name before making any change. An exported API token or global key overrides the interactive login.
 2. Run `vp install` and `vp run ready`. Connect Void to the deployment account.
 
    ```sh
@@ -43,7 +43,7 @@ The account owner performs the first publication once, from one clean checkout o
    vp exec void secret list
    ```
 
-4. Publish using an owner session with Workers Admin and D1 edit access. Void provisions the DB binding, applies SQL migrations and records the resource identifiers in `void.lock.json`. Check the Worker binding against the D1 ID in the dashboard. If provisioning partially succeeds, keep the lock and inspect existing resources before retrying.
+4. Publish using an owner session with Workers Admin and D1 edit access. Void provisions the DB binding, applies SQL migrations and records the resource identifiers in `void.lock.json`. Check the Worker binding against the D1 ID in the dashboard. Review and commit the regenerated lock on the setup branch. If provisioning partially succeeds, keep the lock and inspect existing resources before retrying.
 
    ```sh
    vp exec void deploy --platform cloudflare
@@ -57,9 +57,10 @@ The account owner performs the first publication once, from one clean checkout o
 | `CLOUDFLARE_API_TOKEN` | Secret | Dedicated account-scoped deployment token with Workers Editor and D1 edit access |
 | `CLOUDFLARE_ACCOUNT_ID` | Variable | ID of the deployment account |
 | `CLOUDFLARE_WORKERS_SUBDOMAIN` | Variable | Bare label such as `musicpartner` |
-| `VOID_LOCK_JSON` | Variable | Entire generated lock as JSON, reviewed for absence of credentials |
 
-The lock is kept outside this public repo. Save an owner-controlled copy with the account ID and subdomain. Update the variable after any intentional resource change. Verify that the DB ID still matches before resuming automation. Keep application secrets in Cloudflare. Rotate a Worker secret with `vp exec void secret put NAME` and verify the app. To rotate the deployment token, replace the GitHub secret, verify a deployment, then revoke the old token.
+The workflow reads `void.lock.json` from the checked-out commit. Review changes to the account, Worker and D1 identifiers before merging. Check the entire file, including the serialized configuration in `text`, for credentials before committing. Keep generated `.void-wrangler.jsonc` out of Git.
+
+Keep application secrets in Cloudflare. Rotate a Worker secret with `vp exec void secret put NAME` and verify the app. To rotate the deployment token, replace the GitHub secret, verify a deployment, then revoke the old token.
 
 ## Every push to main
 
