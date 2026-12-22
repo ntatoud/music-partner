@@ -25,10 +25,15 @@ interface FileImportProps {
 export const FileImport = ({ onAdd, song }: FileImportProps) => {
   const [file, setFile] = useState<MidiFile>();
   const session = useRef<AbortController>(undefined);
+  const latest = useRef({ onAdd, song });
 
   const [status, setStatus] = useState<"idle" | "reading" | "unreadable">(
     "idle"
   );
+
+  useEffect(() => {
+    latest.current = { onAdd, song };
+  }, [onAdd, song]);
 
   useEffect(
     () => () => {
@@ -54,13 +59,16 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
       return;
     }
 
-    const tempo = song.events.length === 0 ? tempoOf(struck) : song.tempo;
-    const notes = transcribe(struck, tempo, song.tuning);
+    // WARNING: the song may have changed while the file was read.
+    const { current } = latest;
+    const { events, tempo: songTempo, tuning } = current.song;
+    const tempo = events.length === 0 ? tempoOf(struck) : songTempo;
+    const notes = transcribe(struck, tempo, tuning);
 
     setStatus(notes.length === 0 ? "unreadable" : "idle");
 
     if (notes.length > 0) {
-      onAdd(notes, { tempo });
+      current.onAdd(notes, { tempo });
     }
   };
 
