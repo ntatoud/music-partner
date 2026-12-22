@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { listenForNotes } from "#/audio/read-recording.ts";
 import { RATE, readRecording } from "#/audio/testing/recording.ts";
 import { tempoOf, transcribe } from "#/audio/transcribe.ts";
-import { midiAt, STANDARD_TUNING } from "#/music/guitar/tuning.ts";
+import { STANDARD_TUNING } from "#/music/guitar/tuning.ts";
 import {
   dotted,
   EIGHTH,
@@ -11,6 +11,7 @@ import {
   QUARTER,
   secondsOf,
 } from "#/music/song/duration.ts";
+import { midisOf } from "#/music/song/song.ts";
 
 const IN_RECORDING = [40, 45, 50, 55, 59, 64, 44, 49, 69, 74];
 const HUMAN_ERRORS = [0.012, -0.02, 0.018, -0.009, 0.02, -0.015];
@@ -33,7 +34,7 @@ const struckIn = (samples: Float32Array) => {
 
   listen(samples);
 
-  return struck;
+  return struck();
 };
 
 const cutRecordingToRhythm = (tempo: number) => {
@@ -68,7 +69,7 @@ const written = (samples: Float32Array, tempo?: number) => {
   const struck = struckIn(samples);
 
   return transcribe(struck, tempo ?? tempoOf(struck), STANDARD_TUNING).map(
-    ({ duration, position }) => [midiAt(STANDARD_TUNING, position), duration]
+    (event) => [...midisOf(STANDARD_TUNING, event), event.duration]
   );
 };
 
@@ -87,5 +88,20 @@ describe("writing down a real guitar", () => {
     expect(written(readRecording(), 120).slice(0, 9)).toStrictEqual(
       IN_RECORDING.slice(0, 9).map((midi) => [midi, HALF])
     );
+  });
+
+  it("keeps the time of a note too low for the neck", () => {
+    const struck = [52, 38, 55].map((midi, at) => ({ at, midi }));
+
+    expect(
+      transcribe(struck, 60, STANDARD_TUNING).map(({ duration, kind }) => [
+        kind,
+        duration,
+      ])
+    ).toStrictEqual([
+      ["note", QUARTER],
+      ["rest", QUARTER],
+      ["note", QUARTER],
+    ]);
   });
 });

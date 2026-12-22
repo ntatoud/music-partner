@@ -124,6 +124,11 @@ test("undoes a mistake with a button or the keyboard", async ({ page }) => {
 
   await page.getByRole("textbox", { name: "Titre" }).press("Backspace");
   await expect(notes).toHaveText(["Do", "Mi"]);
+
+  await page.getByRole("button", { name: "Supprimer le morceau" }).click();
+  await page.getByRole("alertdialog").press("Backspace");
+  await page.getByRole("button", { exact: true, name: "Annuler" }).click();
+  await expect(notes).toHaveText(["Do", "Mi"]);
 });
 
 test("plays the song from the chosen note and stops at its end", async ({
@@ -142,6 +147,9 @@ test("plays the song from the chosen note and stops at its end", async ({
   await expect(page.getByRole("button", { name: "Arrêter" })).toBeVisible();
   await expect(notes.nth(1)).toBeChecked();
   await expect(page.getByRole("button", { name: "Écouter" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Écouter" }).click();
+  await expect(notes.nth(0)).toBeChecked();
 });
 
 test("adds the notes written or dictated as words", async ({ page }) => {

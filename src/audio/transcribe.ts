@@ -10,7 +10,7 @@ import {
   WHOLE,
 } from "#/music/song/duration.ts";
 import { noteAt } from "#/music/song/edit.ts";
-import type { Note } from "#/music/song/song.ts";
+import type { Note, Rest } from "#/music/song/song.ts";
 
 const USUAL_TEMPO = 100;
 const SLOWEST = 60;
@@ -98,24 +98,20 @@ export const tempoOf = (struck: readonly StruckNote[]) => {
 /**
  * Writes down notes played at a tempo. Each lasts until the next one, a whole
  * note at most, and the last is a quarter. The place on the neck is a guess:
- * the microphone cannot tell the string.
+ * the microphone cannot tell the string. A note off the neck becomes a rest.
  */
 export const transcribe = (
   struck: readonly StruckNote[],
   tempo: number,
   tuning: Tuning
-): Note[] => {
+): (Note | Rest)[] => {
   const gaps = gapsBetween(struck);
 
-  return struck.flatMap(({ midi }, index) => {
+  return struck.map(({ midi }, index) => {
     const gap = gaps[index];
 
-    const note = noteAt(
-      tuning,
-      midi,
-      gap === undefined ? QUARTER : lengthOf(gap, tempo)
-    );
+    const duration = gap === undefined ? QUARTER : lengthOf(gap, tempo);
 
-    return note === undefined ? [] : [note];
+    return noteAt(tuning, midi, duration) ?? { duration, kind: "rest" };
   });
 };

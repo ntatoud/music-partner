@@ -2,28 +2,40 @@ import { Result } from "better-result";
 
 import { SILENT, trackNote } from "#/audio/note-tracker.ts";
 import { createListener } from "#/audio/realtime/listener.ts";
+import type { Reading } from "#/audio/realtime/listener.ts";
 import { struckNote } from "#/audio/transcribe.ts";
 import type { StruckNote } from "#/audio/transcribe.ts";
 
 const DECODED_RATE = 44_100;
 const SECONDS_AT_ONCE = 5;
 
-/** The notes struck in a sound, found as the microphone finds them. */
-export const listenForNotes = (sampleRate: number) => {
+const notesIn = (readings: readonly Reading[]) => {
   const struck: StruckNote[] = [];
-  const tracking = { current: SILENT };
 
-  const listen = createListener(sampleRate, (reading) => {
-    tracking.current = trackNote(tracking.current, reading);
-
-    const note = struckNote(tracking.current, struck.at(-1));
+  // oxlint-disable-next-line unicorn/no-array-reduce -- each reading needs the state the last one left
+  readings.reduce((before, reading) => {
+    const after = trackNote(before, reading);
+    const note = struckNote(after, struck.at(-1));
 
     if (note !== undefined) {
       struck.push(note);
     }
+
+    return after;
+  }, SILENT);
+
+  return struck;
+};
+
+/** Finds the notes struck in a sound as the microphone finds them. */
+export const listenForNotes = (sampleRate: number) => {
+  const readings: Reading[] = [];
+
+  const listen = createListener(sampleRate, (reading) => {
+    readings.push({ ...reading });
   });
 
-  return { listen, struck };
+  return { listen, struck: () => notesIn(readings) };
 };
 
 const mixed = (sound: AudioBuffer) => {
@@ -81,5 +93,5 @@ export const readRecordedNotes = async (file: Blob, signal: AbortSignal) => {
 
   await listenFrom(0);
 
-  return Result.ok(struck);
+  return Result.ok(struck());
 };

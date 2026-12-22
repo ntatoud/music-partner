@@ -44,9 +44,12 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
   );
 
   const add = (from: MidiFile, part: MidiPart) => {
-    onAdd(
-      writePart(from, part, song.tuning),
-      song.events.length === 0
+    // WARNING: the song may have changed while the file was read.
+    const { current } = latest;
+
+    current.onAdd(
+      writePart(from, part, current.song.tuning),
+      current.song.events.length === 0
         ? { signature: signatureOf(from), tempo: playableTempo(from.tempo) }
         : {}
     );
@@ -68,16 +71,18 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
 
     const struck = heard.value;
 
-    // WARNING: the song may have changed while the file was read.
     const { current } = latest;
     const { events, tempo: songTempo, tuning } = current.song;
-    const tempo = events.length === 0 ? tempoOf(struck) : songTempo;
+    const first = events.length === 0;
+    const tempo = first ? tempoOf(struck) : songTempo;
     const notes = transcribe(struck, tempo, tuning);
 
-    setStatus(notes.length === 0 ? "unreadable" : "idle");
+    const heardOne = notes.some(({ kind }) => kind === "note");
 
-    if (notes.length > 0) {
-      current.onAdd(notes, { tempo });
+    setStatus(heardOne ? "idle" : "unreadable");
+
+    if (heardOne) {
+      current.onAdd(notes, first ? { tempo } : {});
     }
   };
 
@@ -92,6 +97,10 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
     const midi = await Result.tryPromise(async () =>
       readMidi(new Uint8Array(await chosen.arrayBuffer()))
     );
+
+    if (controller.signal.aborted) {
+      return;
+    }
 
     if (midi.isErr()) {
       setStatus("unreadable");

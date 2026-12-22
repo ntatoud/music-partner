@@ -10,6 +10,7 @@ type Status = "off" | "opening" | "recording" | "refused";
 /** Keeps the notes heard by the microphone, never the sound itself. */
 export const useRecorder = () => {
   const session = useRef<AbortController>(undefined);
+  const tracking = useRef(SILENT);
   const [status, setStatus] = useState<Status>("off");
   const [struck, setStruck] = useState<readonly StruckNote[]>([]);
 
@@ -23,10 +24,10 @@ export const useRecorder = () => {
   const start = async () => {
     const controller = new AbortController();
     const { signal } = controller;
-    const tracking = { current: SILENT };
     const notes: StruckNote[] = [];
 
     session.current = controller;
+    tracking.current = SILENT;
     setStruck([]);
     setStatus("opening");
 

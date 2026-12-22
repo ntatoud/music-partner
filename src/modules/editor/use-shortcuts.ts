@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const TYPING = "input:not([type=range]), textarea, [role=alertdialog] *";
+const TYPING = "input:not([type=range]), textarea, [role=alertdialog]";
 
 interface Shortcuts {
   readonly onDelete: (() => void) | undefined;
@@ -27,7 +27,7 @@ const actionOf = (
 export const useShortcuts = (shortcuts: Shortcuts) => {
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
-      if (event.target instanceof Element && event.target.matches(TYPING)) {
+      if (event.target instanceof Element && event.target.closest(TYPING)) {
         return;
       }
 
