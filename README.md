@@ -18,3 +18,5 @@ The microphone page works as is. Sign-in stays off until you fill in the Google 
 
 - [AGENTS.md](AGENTS.md): the rules, for humans and agents alike
 - [docs/adr](docs/adr): the decisions and their reasons
+
+See [Production on Cloudflare](docs/deployment.md) for deployment and recovery.

@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -23,6 +23,7 @@ jobs:
         with:
           node-version: "24"
           cache: true
+      - run: vp exec void db migrate
       - run: vp run ready
 
   browser:
@@ -42,11 +43,13 @@ jobs:
       - run: vp exec playwright install --with-deps ${{ matrix.browser }}
       - run: vp run e2e --project=${{ matrix.browser }} --forbid-only
 
-  # The check branch protection requires: add every new job to `needs`.
+  # Branch protection requires all pre-deployment checks here.
   ready:
     name: Ready
     if: always()
     needs: [static, browser]
+    outputs:
+      deploy: ${{ steps.changes.outputs.deploy }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -54,3 +57,19 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: echo "$NEEDS" | jq -e 'all(.[]; .result == "success")'
+
+      - uses: actions/checkout@v7.0.1
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changes
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: bash .github/scripts/should-deploy.sh "$BEFORE" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.ready.outputs.deploy == 'true'
+    needs: ready
+    uses: ./.github/workflows/deploy.yml
