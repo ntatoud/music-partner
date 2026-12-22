@@ -1,3 +1,5 @@
+import { Result } from "better-result";
+
 type Availability =
   | "available"
   | "downloadable"
@@ -70,19 +72,27 @@ const isModelReady = async (recognition: RecognitionConstructor) => {
 export const recogniseSpeech = async (
   onText: (text: string) => void,
   signal: AbortSignal
-) => {
+): Promise<Result<undefined, string>> => {
   const { SpeechRecognition } = globalThis.window;
 
-  if (!isLocal(SpeechRecognition) || !(await isModelReady(SpeechRecognition))) {
-    throw new Error("No speech recognition on this device");
+  if (!isLocal(SpeechRecognition)) {
+    return Result.err("unavailable");
+  }
+
+  const ready = await Result.tryPromise(
+    async () => await isModelReady(SpeechRecognition)
+  );
+
+  if (ready.isErr() || !ready.value) {
+    return Result.err("unavailable");
   }
 
   if (signal.aborted) {
-    return;
+    return Result.ok(undefined);
   }
 
   const recognition = new SpeechRecognition();
-  const ended = Promise.withResolvers<undefined>();
+  const ended = Promise.withResolvers<Result<undefined, string>>();
 
   recognition.lang = FRENCH;
   recognition.processLocally = true;
@@ -98,11 +108,11 @@ export const recogniseSpeech = async (
   });
   recognition.addEventListener("error", (event) => {
     if ("error" in event && event.error !== "no-speech") {
-      ended.reject(new Error(String(event.error)));
+      ended.resolve(Result.err(String(event.error)));
     }
   });
   recognition.addEventListener("end", () => {
-    ended.resolve(undefined);
+    ended.resolve(Result.ok(undefined));
   });
   signal.addEventListener(
     "abort",
@@ -111,6 +121,10 @@ export const recogniseSpeech = async (
     },
     { once: true }
   );
-  recognition.start();
-  await ended.promise;
+
+  const started = Result.try(() => {
+    recognition.start();
+  });
+
+  return started.isOk() ? await ended.promise : Result.err("unavailable");
 };

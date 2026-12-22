@@ -29,12 +29,9 @@ export const useSpeech = () => {
     session.current = controller;
     setSpeech("listening");
 
-    try {
-      await recogniseSpeech(onText, controller.signal);
-      setSpeech("off");
-    } catch {
-      setSpeech("refused");
-    }
+    const heard = await recogniseSpeech(onText, controller.signal);
+
+    setSpeech(heard.isOk() ? "off" : "refused");
   };
 
   return { speech, start, stop };
