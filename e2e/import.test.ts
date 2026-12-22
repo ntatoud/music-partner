@@ -91,3 +91,29 @@ test("says so when a file holds no notes", async ({ page }) => {
 
   await expect(page.getByRole("alert")).toContainText("Aucune note");
 });
+
+test("writes down the recording of a guitar", async ({ page }) => {
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("test/recordings/guitar-notes.wav");
+
+  const notes = page
+    .getByRole("radiogroup", { name: "Position dans le morceau" })
+    .getByRole("radio");
+
+  await expect(notes).toHaveText([
+    "Mi",
+    "La",
+    "Ré",
+    "Sol",
+    "Si",
+    "Mi",
+    "Sol♯",
+    "Do♯",
+    "La",
+    "Ré",
+  ]);
+  await expect(
+    page.getByRole("status").filter({ hasText: /^(?:59|60|61)$/u })
+  ).toBeVisible();
+});
