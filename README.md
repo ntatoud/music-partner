@@ -20,3 +20,7 @@ The microphone page works as is. Sign-in stays off until you fill in the Google 
 - [docs/adr](docs/adr): the decisions and their reasons
 
 See [Production on Cloudflare](docs/deployment.md) for deployment and recovery.
+
+## Before committing
+
+Install [Gitleaks](https://github.com/gitleaks/gitleaks#installing) on your PATH (`brew install gitleaks` on macOS). The pre-commit hook installed by `vp install` runs `vp staged`, then scans staged changes for secrets. It blocks the commit if Gitleaks is missing or finds a secret.
