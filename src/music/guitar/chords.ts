@@ -40,6 +40,17 @@ export const QUALITIES = [
 
 export type Quality = (typeof QUALITIES)[number];
 
+const CHORD_TONES: Record<Quality, readonly number[]> = {
+  "": [0, 4, 7],
+  "7": [0, 4, 7, 10],
+  dim: [0, 3, 6],
+  m: [0, 3, 7],
+  m7: [0, 3, 7, 10],
+  maj7: [0, 4, 7, 11],
+  sus2: [0, 2, 7],
+  sus4: [0, 5, 7],
+};
+
 type Diagram = readonly [fretsFromLowE: string, fingersFromLowE: string];
 
 const LOW_TO_HIGH = [6, 5, 4, 3, 2, 1] as const;
@@ -157,6 +168,32 @@ export const chordOf = (root: Root, quality: Quality): Fingering => {
     name: `${root}${quality}`,
     positions: [...open, ...slid][0] ?? [],
   };
+};
+
+/**
+ * The chord made of these MIDI notes, in any octave. The lowest note settles
+ * between two names for the same notes, such as Csus2 and Gsus4.
+ */
+export const chordOfMidis = (midis: readonly number[]) => {
+  const pitches = new Set(midis.map((midi) => midi % SEMITONES));
+  const lowest = Math.min(...midis) % SEMITONES;
+
+  const found = ROOTS.flatMap((root, pitch) =>
+    QUALITIES.flatMap((quality) => {
+      const wanted = CHORD_TONES[quality].map(
+        (semitones) => (pitch + semitones) % SEMITONES
+      );
+
+      return wanted.length === pitches.size &&
+        wanted.every((each) => pitches.has(each))
+        ? [{ pitch, quality, root }]
+        : [];
+    })
+  );
+
+  const best = found.find(({ pitch }) => pitch === lowest) ?? found[0];
+
+  return best === undefined ? undefined : chordOf(best.root, best.quality);
 };
 
 /** The same kind of chord on a higher or lower root. */
