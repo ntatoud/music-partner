@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { SILENT, trackNote } from "#/audio/note-tracker.ts";
-import { readingsOf } from "#/audio/testing/listen-to.ts";
+import { listenForNotes } from "#/audio/read-recording.ts";
 import { RATE, readRecording } from "#/audio/testing/recording.ts";
-import { struckNote, tempoOf, transcribe } from "#/audio/transcribe.ts";
-import type { StruckNote } from "#/audio/transcribe.ts";
+import { tempoOf, transcribe } from "#/audio/transcribe.ts";
 import { midiAt, STANDARD_TUNING } from "#/music/guitar/tuning.ts";
 import {
   dotted,
@@ -31,19 +29,9 @@ const RHYTHM = [
 ] as const;
 
 const struckIn = (samples: Float32Array) => {
-  const struck: StruckNote[] = [];
+  const { listen, struck } = listenForNotes(RATE);
 
-  // oxlint-disable-next-line unicorn/no-array-reduce -- each reading needs the state the last one left
-  readingsOf(samples, RATE).reduce((before, reading) => {
-    const after = trackNote(before, reading);
-    const note = struckNote(after, struck.at(-1));
-
-    if (note !== undefined) {
-      struck.push(note);
-    }
-
-    return after;
-  }, SILENT);
+  listen(samples);
 
   return struck;
 };
