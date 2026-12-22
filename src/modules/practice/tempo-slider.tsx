@@ -3,9 +3,7 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 
 import { Button } from "#/components/ui/button.tsx";
 import { Slider } from "#/components/ui/slider.tsx";
-
-const SLOWEST = 40;
-const FASTEST = 208;
+import { FASTEST_TEMPO, SLOWEST_TEMPO } from "#/music/song/tempo.ts";
 
 interface TempoSliderProps {
   readonly onTempoChange: (tempo: number) => void;
@@ -19,7 +17,7 @@ export const TempoSlider = ({ onTempoChange, tempo }: TempoSliderProps) => {
     <div className="flex min-w-60 flex-1 items-center gap-3">
       <Button
         aria-label="Ralentir"
-        disabled={!hydrated || tempo <= SLOWEST}
+        disabled={!hydrated || tempo <= SLOWEST_TEMPO}
         onClick={() => {
           onTempoChange(tempo - 1);
         }}
@@ -34,14 +32,14 @@ export const TempoSlider = ({ onTempoChange, tempo }: TempoSliderProps) => {
       <Slider
         aria-label="Tempo"
         disabled={!hydrated}
-        max={FASTEST}
-        min={SLOWEST}
+        max={FASTEST_TEMPO}
+        min={SLOWEST_TEMPO}
         onValueChange={onTempoChange}
         value={tempo}
       />
       <Button
         aria-label="Accélérer"
-        disabled={!hydrated || tempo >= FASTEST}
+        disabled={!hydrated || tempo >= FASTEST_TEMPO}
         onClick={() => {
           onTempoChange(tempo + 1);
         }}
