@@ -46,10 +46,14 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
     setChosen(moment.index);
   });
 
-  const edit = (changed: readonly SongEvent[], at: number) => {
+  const edit = (
+    changed: readonly SongEvent[],
+    at: number,
+    settings: Partial<Song> = {}
+  ) => {
     stop();
     remember();
-    change({ events: changed });
+    change({ ...settings, events: changed });
     setChosen(at);
   };
 
@@ -57,10 +61,14 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
     edit(events.toSpliced(index, 1), index);
   };
 
-  const add = (added: readonly SongEvent[]) => {
+  const add = (added: readonly SongEvent[], settings?: Partial<Song>) => {
     const [only] = added;
 
-    edit(events.toSpliced(index + 1, 0, ...added), index + added.length);
+    edit(
+      events.toSpliced(index + 1, 0, ...added),
+      index + added.length,
+      settings
+    );
 
     if (only !== undefined && added.length === 1) {
       preview(only);

@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+const RECORDING = "Mi La Ré Sol Si Mi Sol♯ Do♯ La Ré ";
+
+test("writes down what is played on the guitar", async ({
+  browserName,
+  page,
+}) => {
+  test.skip(browserName !== "chromium", "only Chromium plays a file as a mic");
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await page.getByRole("radio", { name: "Guitare" }).click();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByTestId("heard")).toHaveText(/^(?:\S+ ){4}/u, {
+    timeout: 15_000,
+  });
+  await page.getByRole("button", { name: "Terminer" }).click();
+
+  const strip = page.getByRole("radiogroup", {
+    name: "Position dans le morceau",
+  });
+
+  await expect(strip.getByRole("radio").nth(4)).toBeVisible();
+
+  const played = await strip.getByRole("radio").allTextContents();
+
+  expect(RECORDING.repeat(2)).toContain(played.join(" "));
+  await expect(page.getByRole("status")).toHaveText("60");
+
+  await strip.getByRole("radio").nth(1).click();
+  await expect(
+    page.getByRole("radio", { exact: true, name: "Noire" })
+  ).toBeChecked();
+});

@@ -71,7 +71,7 @@ test("adds a note of any octave and any chord", async ({ page }) => {
     .getByRole("radiogroup", { name: "Position dans le morceau" })
     .getByRole("radio");
 
-  const add = page.getByRole("region", { name: "Ajouter après" });
+  const add = page.getByRole("region", { name: "Ajouter des notes" });
 
   await add.getByRole("radio", { exact: true, name: "2" }).click();
   await expect(
