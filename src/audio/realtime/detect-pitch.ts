@@ -1,9 +1,11 @@
 const LOWEST_FREQUENCY = 70;
+const HIGHEST_FREQUENCY = 1370;
 const WINDOW_SECONDS = 0.03;
-const SHORTEST_LAG = 6;
 const CLEAR = 0.15;
 
 const longestLag = (rate: number) => Math.ceil(rate / LOWEST_FREQUENCY);
+
+const shortestLag = (rate: number) => Math.floor(rate / HIGHEST_FREQUENCY);
 
 const windowLength = (rate: number) => Math.round(rate * WINDOW_SECONDS);
 
@@ -16,6 +18,9 @@ const refine = (before: number, at: number, after: number) => {
 
   return curve === 0 ? 0 : (before - after) / 2 / curve;
 };
+
+const depth = (before: number, at: number, after: number) =>
+  at - ((before - after) * refine(before, at, after)) / 4;
 
 /**
  * The frequency of a frame in hertz, or 0 when none is clear (YIN algorithm).
@@ -43,9 +48,14 @@ export const detectPitch = (
 
   const at = (lag: number) => scratch[lag] ?? 1;
 
-  for (let lag = SHORTEST_LAG; lag < lags; lag += 1) {
-    if (at(lag) < CLEAR && at(lag) <= at(lag + 1)) {
-      return rate / (lag + refine(at(lag - 1), at(lag), at(lag + 1)));
+  for (let lag = shortestLag(rate); lag < lags; lag += 1) {
+    const before = at(lag - 1);
+    const here = at(lag);
+    const after = at(lag + 1);
+
+    // WARNING: the period of a high note falls between two samples: compare the depth there, or it sounds an octave lower.
+    if (here < before && here <= after && depth(before, here, after) < CLEAR) {
+      return rate / (lag + refine(before, here, after));
     }
   }
 

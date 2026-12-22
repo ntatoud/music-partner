@@ -11,7 +11,7 @@ const hear = (loudFrom: readonly number[]) =>
     const time = index * READING_GAP;
     const loud = loudFrom.some((from) => time >= from && time < from + 0.05);
 
-    return { frequency: 0, level: loud ? 0.1 : NOISE, time };
+    return { brightness: 0, frequency: 0, level: loud ? 0.1 : NOISE, time };
   });
 
 describe("round trip of a beep", () => {

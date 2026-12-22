@@ -14,7 +14,38 @@
   }
 }
 
+/* A phone on its side: too little height to stack the practice page. */
+@custom-variant short {
+  @media (orientation: landscape) and (max-height: 500px) {
+    @slot;
+  }
+}
+
+/* Chrome draws arrows on a scrollbar styled the standard way, so only Firefox gets it. */
+@utility soft-scrollbar {
+  --scrollbar-thumb: color-mix(in oklch, var(--foreground) 25%, transparent);
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    scrollbar-width: thin;
+  }
+
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    margin-inline: 1rem;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--scrollbar-thumb);
+  }
+}
+
 @theme inline {
+  --color-success: var(--success);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -63,6 +94,7 @@
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --radius: 0.625rem;
+  --success: oklch(0.5 0.14 150);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -85,6 +117,7 @@
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.556 0 0);
+    --success: oklch(0.8 0.19 150);
   }
 }
 

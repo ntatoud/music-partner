@@ -3,9 +3,10 @@ import { describe, expect, it } from "vite-plus/test";
 import { EXAMPLES } from "#/music/examples/examples.ts";
 import { fourChords } from "#/music/examples/four-chords.ts";
 import { odeToJoy } from "#/music/examples/ode-to-joy.ts";
+import { romance } from "#/music/examples/romance.ts";
 import { midiAt } from "#/music/guitar/tuning.ts";
 import { noteName } from "#/music/pitch.ts";
-import { measureDuration } from "#/music/song/song.ts";
+import { measureDuration, measuresOf } from "#/music/song/song.ts";
 
 const ODE_TO_JOY = [
   "Mi Mi Fa Sol Sol Fa Mi Ré Do Do Ré Mi Mi Ré Ré",
@@ -14,15 +15,25 @@ const ODE_TO_JOY = [
   "Mi Mi Fa Sol Sol Fa Mi Ré Do Do Ré Mi Ré Do Do",
 ].join(" ");
 
+const ROMANCE = [
+  "Si Si Si Si La Sol Sol Fa♯ Mi Mi Sol Si",
+  "Mi Mi Mi Mi Ré Do Do Si La La Si Do",
+  "Si Do Si Ré♯ Do Si Si La Sol Sol Fa♯ Mi",
+  "Fa♯ Fa♯ Fa♯ Fa♯ Sol Fa♯ Mi Mi Mi Mi",
+].join(" ");
+
 describe("example songs", () => {
-  it("places the Ode to Joy on the right frets", () => {
-    const names = odeToJoy.events.map((event) =>
+  it.each([
+    { names: ODE_TO_JOY, song: odeToJoy },
+    { names: ROMANCE, song: romance },
+  ])("places $song.title on the right frets", ({ names, song }) => {
+    const placed = song.events.map((event) =>
       event.kind === "note"
-        ? noteName(midiAt(odeToJoy.tuning, event.position))
+        ? noteName(midiAt(song.tuning, event.position))
         : event.kind
     );
 
-    expect(names.join(" ")).toBe(ODE_TO_JOY);
+    expect(placed.join(" ")).toBe(names);
   });
 
   it("frets each chord with its own three notes", () => {
@@ -51,12 +62,22 @@ describe("example songs", () => {
     });
   });
 
-  it.each(EXAMPLES)("$title fills whole measures", ({ events, signature }) => {
-    const total = events
-      .map(({ duration }) => duration)
-      // oxlint-disable-next-line unicorn/no-array-reduce -- a plain sum
-      .reduce((sum, duration) => sum + duration, 0);
+  it.each(EXAMPLES)("$title fills each measure exactly", (song) => {
+    const lengths = Map.groupBy(
+      song.events.map(({ duration }, index) => ({
+        duration,
+        measure: measuresOf(song)[index],
+      })),
+      ({ measure }) => measure
+    );
 
-    expect(total % measureDuration(signature)).toBe(0);
+    for (const events of lengths.values()) {
+      const total = events
+        .map(({ duration }) => duration)
+        // oxlint-disable-next-line unicorn/no-array-reduce -- a plain sum
+        .reduce((sum, duration) => sum + duration, 0);
+
+      expect(total).toBe(measureDuration(song.signature));
+    }
   });
 });

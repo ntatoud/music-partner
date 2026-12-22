@@ -1,7 +1,9 @@
 import { STANDARD_TUNING } from "#/music/guitar/tuning.ts";
 import type { Position } from "#/music/guitar/tuning.ts";
 import { dotted, EIGHTH, HALF, QUARTER } from "#/music/song/duration.ts";
-import type { Note, Song } from "#/music/song/song.ts";
+import type { Song } from "#/music/song/song.ts";
+import { notes } from "#/music/song/write.ts";
+import type { Measure } from "#/music/song/write.ts";
 
 const G3: Position = { fret: 0, string: 3 };
 const C4: Position = { finger: 1, fret: 1, string: 2 };
@@ -10,59 +12,44 @@ const E4: Position = { fret: 0, string: 1 };
 const F4: Position = { finger: 1, fret: 1, string: 1 };
 const G4: Position = { finger: 3, fret: 3, string: 1 };
 
-const note = (position: Position, duration = QUARTER): Note => ({
-  duration,
-  kind: "note",
-  position,
-});
-
-const quarters = (...positions: Position[]) =>
-  positions.map((position) => note(position));
-
-const eighths = (...positions: Position[]) =>
-  positions.map((position) => note(position, EIGHTH));
-
-const theme = [
-  ...quarters(E4, E4, F4, G4),
-  ...quarters(G4, F4, E4, D4),
-  ...quarters(C4, C4, D4, E4),
+const THEME: readonly Measure[] = [
+  notes(QUARTER, E4, E4, F4, G4),
+  notes(QUARTER, G4, F4, E4, D4),
+  notes(QUARTER, C4, C4, D4, E4),
 ];
 
-const openEnding = [
-  note(E4, dotted(QUARTER)),
-  note(D4, EIGHTH),
-  note(D4, HALF),
+const OPEN_ENDING: Measure = [
+  ...notes(dotted(QUARTER), E4),
+  ...notes(EIGHTH, D4),
+  ...notes(HALF, D4),
 ];
 
-const closedEnding = [
-  note(D4, dotted(QUARTER)),
-  note(C4, EIGHTH),
-  note(C4, HALF),
+const CLOSED_ENDING: Measure = [
+  ...notes(dotted(QUARTER), D4),
+  ...notes(EIGHTH, C4),
+  ...notes(HALF, C4),
 ];
 
-const bridge = [
-  ...quarters(D4, D4, E4, C4),
-  ...quarters(D4),
-  ...eighths(E4, F4),
-  ...quarters(E4, C4),
-  ...quarters(D4),
-  ...eighths(E4, F4),
-  ...quarters(E4, D4),
-  ...quarters(C4, D4),
-  note(G3, HALF),
+const BRIDGE: readonly Measure[] = [
+  notes(QUARTER, D4, D4, E4, C4),
+  [...notes(QUARTER, D4), ...notes(EIGHTH, E4, F4), ...notes(QUARTER, E4, C4)],
+  [...notes(QUARTER, D4), ...notes(EIGHTH, E4, F4), ...notes(QUARTER, E4, D4)],
+  [...notes(QUARTER, C4, D4), ...notes(HALF, G3)],
+];
+
+const MEASURES: readonly Measure[] = [
+  ...THEME,
+  OPEN_ENDING,
+  ...THEME,
+  CLOSED_ENDING,
+  ...BRIDGE,
+  ...THEME,
+  CLOSED_ENDING,
 ];
 
 export const odeToJoy: Song = {
   author: "Ludwig van Beethoven",
-  events: [
-    ...theme,
-    ...openEnding,
-    ...theme,
-    ...closedEnding,
-    ...bridge,
-    ...theme,
-    ...closedEnding,
-  ],
+  events: MEASURES.flat(),
   id: "hymne-a-la-joie",
   signature: { beats: 4, unit: 4 },
   tempo: 100,

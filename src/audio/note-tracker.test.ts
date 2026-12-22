@@ -1,23 +1,24 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vite-plus/test";
 
 import { listenTo } from "#/audio/testing/listen-to.ts";
-
-const HEADER_BYTES = 44;
-const SAMPLE_BYTES = 2;
-const FULL_SCALE = 32_768;
-const RATE = 22_050;
+import { RATE, readRecording } from "#/audio/testing/recording.ts";
 
 const PLAYED_IN_RECORDING = [40, 45, 50, 55, 59, 64, 44, 49, 69, 74];
 
-const readRecording = () => {
-  const bytes = readFileSync("test/recordings/guitar-notes.wav");
+const D5 = 74;
+const D5_SECOND = 9;
+
+const spedUp = (samples: Float32Array, semitones: number) => {
+  const speed = 2 ** (semitones / 12);
 
   return Float32Array.from(
-    { length: (bytes.length - HEADER_BYTES) / SAMPLE_BYTES },
-    (_, index) =>
-      bytes.readInt16LE(HEADER_BYTES + index * SAMPLE_BYTES) / FULL_SCALE
+    { length: Math.floor((samples.length - 1) / speed) },
+    (_, index) => {
+      const at = Math.floor(index * speed);
+      const share = index * speed - at;
+
+      return (samples[at] ?? 0) * (1 - share) + (samples[at + 1] ?? 0) * share;
+    }
   );
 };
 
@@ -27,6 +28,16 @@ describe("notes heard in a real guitar recording", () => {
 
     expect(heard.map(({ midi }) => midi)).toStrictEqual(PLAYED_IN_RECORDING);
   });
+
+  it.each([1, 2, 3, 4, 5, 6, 7, 8, 9])(
+    "hears a real D5 sped up by %i semitones, up to fret 19",
+    (semitones) => {
+      const note = readRecording().subarray(D5_SECOND * RATE);
+      const heard = listenTo(spedUp(note, semitones), RATE);
+
+      expect(heard.map(({ midi }) => midi)).toStrictEqual([D5 + semitones]);
+    }
+  );
 
   it("recognises each note within 120 ms of its attack", () => {
     const slowest = Math.max(
