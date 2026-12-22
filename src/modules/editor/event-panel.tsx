@@ -5,6 +5,8 @@ import { DurationPicker } from "#/modules/editor/duration-picker.tsx";
 import { PitchButtons } from "#/modules/editor/pitch-buttons.tsx";
 import { positionText } from "#/modules/guitar/labels.ts";
 import { eventName } from "#/modules/practice/labels.ts";
+import { midiAt } from "#/music/guitar/tuning.ts";
+import { octave } from "#/music/pitch.ts";
 import { positionsOf } from "#/music/song/song.ts";
 import type { Song, SongEvent } from "#/music/song/song.ts";
 
@@ -33,13 +35,20 @@ export const EventPanel = ({
           {eventName(song, event)}
         </p>
         <p className="text-muted-foreground">
+          {event.kind === "note" && (
+            <>Octave {octave(midiAt(song.tuning, event.position))} · </>
+          )}
           {positionsOf(event)
             .map((position) => positionText(position))
             .join(", ")}
         </p>
       </div>
-      {event.kind === "note" && (
-        <PitchButtons note={event} onNoteChange={onEventChange} song={song} />
+      {event.kind !== "rest" && (
+        <PitchButtons
+          event={event}
+          onEventChange={onEventChange}
+          tuning={song.tuning}
+        />
       )}
     </div>
     <DurationPicker
