@@ -7,9 +7,9 @@ import {
   saddleOf,
   STRINGS,
   stringRadius,
-} from "#/modules/practice/guitar/geometry.ts";
-import { PLAY_COLOR } from "#/modules/practice/guitar/markers.ts";
-import type { Materials } from "#/modules/practice/guitar/materials.ts";
+} from "#/modules/guitar/geometry.ts";
+import { PLAY_COLOR } from "#/modules/guitar/markers.ts";
+import type { Materials } from "#/modules/guitar/materials.ts";
 import type { StringNumber } from "#/music/guitar/tuning.ts";
 
 const SEGMENTS = 40;

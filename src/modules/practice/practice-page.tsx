@@ -3,9 +3,9 @@ import { useCallback, useMemo, useState } from "react";
 
 import type { Heard } from "#/audio/follow-song.ts";
 import { Button } from "#/components/ui/button.tsx";
+import { GuitarView } from "#/modules/guitar/guitar-view.tsx";
+import type { GuitarStep } from "#/modules/guitar/guitar-view.tsx";
 import { BackToSongs } from "#/modules/practice/back-to-songs.tsx";
-import { GuitarView } from "#/modules/practice/guitar/guitar-view.tsx";
-import type { GuitarStep } from "#/modules/practice/guitar/guitar-view.tsx";
 import { NowPlaying } from "#/modules/practice/now-playing.tsx";
 import { SongStrip } from "#/modules/practice/song-strip.tsx";
 import { TempoSlider } from "#/modules/practice/tempo-slider.tsx";
@@ -75,13 +75,15 @@ export const PracticePage = ({ song }: { readonly song: Song }) => {
       </header>
       <div className="short:flex-row short:gap-4 flex min-h-0 flex-1 flex-col gap-2">
         <NowPlaying heard={heard} index={index} song={song} />
-        <GuitarView
-          onSettled={settle}
-          range={range}
-          right={rightPositions}
-          ringing={activity === "listening"}
-          step={step}
-        />
+        <div className="short:ml-0 -mx-4 min-h-0 min-w-0 flex-1">
+          <GuitarView
+            onSettled={settle}
+            range={range}
+            right={rightPositions}
+            ringing={activity === "listening"}
+            step={step}
+          />
+        </div>
       </div>
       <SongStrip
         disabled={!ready || activity === "opening"}

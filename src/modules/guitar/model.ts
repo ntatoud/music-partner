@@ -32,8 +32,8 @@ import {
   STRINGS,
   stringRadius,
   stringY,
-} from "#/modules/practice/guitar/geometry.ts";
-import type { Materials } from "#/modules/practice/guitar/materials.ts";
+} from "#/modules/guitar/geometry.ts";
+import type { Materials } from "#/modules/guitar/materials.ts";
 import type { StringNumber } from "#/music/guitar/tuning.ts";
 
 type Point = readonly [number, number];

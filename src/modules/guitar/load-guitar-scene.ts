@@ -1,7 +1,4 @@
-import type {
-  FretRange,
-  GuitarScene,
-} from "#/modules/practice/guitar/scene.ts";
+import type { FretRange, GuitarScene } from "#/modules/guitar/scene.ts";
 
 interface LoadOptions {
   readonly onFail: () => void;
@@ -17,8 +14,7 @@ export const loadGuitarScene = async (
   { onFail, onReady, signal }: LoadOptions
 ) => {
   try {
-    const { createGuitarScene } =
-      await import("#/modules/practice/guitar/scene.ts");
+    const { createGuitarScene } = await import("#/modules/guitar/scene.ts");
 
     if (!signal.aborted) {
       const scene = createGuitarScene(container, range);

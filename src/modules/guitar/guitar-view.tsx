@@ -2,12 +2,8 @@ import { ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "#/components/ui/button.tsx";
-import { loadGuitarScene } from "#/modules/practice/guitar/load-guitar-scene.ts";
-import type {
-  FretRange,
-  GuitarScene,
-  View,
-} from "#/modules/practice/guitar/scene.ts";
+import { loadGuitarScene } from "#/modules/guitar/load-guitar-scene.ts";
+import type { FretRange, GuitarScene, View } from "#/modules/guitar/scene.ts";
 import type { Position } from "#/music/guitar/tuning.ts";
 
 export interface GuitarStep {
@@ -74,7 +70,7 @@ export const GuitarView = ({
   const other = view === "neck" ? "guitar" : "neck";
 
   return (
-    <div className="short:ml-0 relative -mx-4 min-h-0 min-w-0 flex-1">
+    <div className="relative h-full">
       <div
         aria-hidden
         className="absolute inset-0 cursor-grab overflow-hidden active:cursor-grabbing"

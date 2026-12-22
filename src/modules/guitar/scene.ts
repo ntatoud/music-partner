@@ -17,17 +17,11 @@ import {
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-import {
-  at,
-  BOARD,
-  fretX,
-  nutOf,
-  stringY,
-} from "#/modules/practice/guitar/geometry.ts";
-import { createMarkers } from "#/modules/practice/guitar/markers.ts";
-import { createMaterials } from "#/modules/practice/guitar/materials.ts";
-import { createGuitar } from "#/modules/practice/guitar/model.ts";
-import { createStrings } from "#/modules/practice/guitar/strings.ts";
+import { at, BOARD, fretX, nutOf, stringY } from "#/modules/guitar/geometry.ts";
+import { createMarkers } from "#/modules/guitar/markers.ts";
+import { createMaterials } from "#/modules/guitar/materials.ts";
+import { createGuitar } from "#/modules/guitar/model.ts";
+import { createStrings } from "#/modules/guitar/strings.ts";
 import type { Position, StringNumber } from "#/music/guitar/tuning.ts";
 
 const RIGHT_SECONDS = 0.6;

@@ -14,8 +14,8 @@ import {
   fingerAt,
   middleOf,
   STRINGS,
-} from "#/modules/practice/guitar/geometry.ts";
-import { drawTexture } from "#/modules/practice/guitar/materials.ts";
+} from "#/modules/guitar/geometry.ts";
+import { drawTexture } from "#/modules/guitar/materials.ts";
 import type { Position } from "#/music/guitar/tuning.ts";
 
 export const PLAY_COLOR = "#1f45ff";
