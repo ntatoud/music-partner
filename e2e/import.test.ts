@@ -71,6 +71,12 @@ test("imports a MIDI file with its tempo and its measures", async ({
     page.getByRole("status").filter({ hasText: /^90$/u })
   ).toBeVisible();
 
+  await page.getByRole("button", { name: "Annuler la modification" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: /^100$/u })
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Rétablir la modification" }).click();
+
   await page.getByRole("link", { name: "Jouer ce morceau" }).click();
   await expect(page.getByText("Mesure 1/2")).toBeVisible();
 });
@@ -149,4 +155,33 @@ test("keeps the changes made while a recording is read", async ({ page }) => {
   await expect(notes).toHaveCount(11);
   await expect(notes.first()).toHaveText("Fa");
   await expect(notes.nth(1)).toHaveText("Mi");
+});
+
+test("keeps the changes made while a MIDI file is read", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(File.prototype, {
+      async arrayBuffer(this: File) {
+        const asked = Promise.withResolvers<unknown>();
+
+        addEventListener("loaded", asked.resolve, { once: true });
+        await asked.promise;
+
+        return await new Response(this).arrayBuffer();
+      },
+    });
+  });
+  await page.reload();
+  await page.getByRole("button", { exact: true, name: "Fa" }).click();
+  await page.getByRole("button", { exact: true, name: "Sol" }).click();
+  await page.getByRole("radio", { name: "Fichier" }).click();
+  await choose(page, midiFile(BASS));
+  await expect(page.getByText("Lecture du fichier…")).toBeVisible();
+  await page.getByRole("button", { exact: true, name: "Supprimer" }).click();
+  await page.evaluate(() => dispatchEvent(new Event("loaded")));
+
+  await expect(
+    page
+      .getByRole("radiogroup", { name: "Position dans le morceau" })
+      .getByRole("radio")
+  ).toHaveText(["Fa", "Mi", "La"]);
 });

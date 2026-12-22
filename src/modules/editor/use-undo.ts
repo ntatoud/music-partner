@@ -5,9 +5,12 @@ interface History<Moment> {
   readonly past: readonly Moment[];
 }
 
-/** Remembers what `now` was before each change. `onRestore` puts a moment back. */
+/**
+ * Remembers what a change replaced. `nowLike` describes the present as the
+ * given moment does, and `onRestore` puts a moment back.
+ */
 export const useUndo = <Moment>(
-  now: Moment,
+  nowLike: (other: Moment) => Moment,
   onRestore: (moment: Moment) => void
 ) => {
   const [history, setHistory] = useState<History<Moment>>({
@@ -24,17 +27,23 @@ export const useUndo = <Moment>(
       next === undefined
         ? undefined
         : () => {
-            setHistory({ future: future.slice(1), past: [...past, now] });
+            setHistory({
+              future: future.slice(1),
+              past: [...past, nowLike(next)],
+            });
             onRestore(next);
           },
-    remember: () => {
-      setHistory({ future: [], past: [...past, now] });
+    remember: (moment: Moment) => {
+      setHistory({ future: [], past: [...past, moment] });
     },
     undo:
       previous === undefined
         ? undefined
         : () => {
-            setHistory({ future: [now, ...future], past: past.slice(0, -1) });
+            setHistory({
+              future: [nowLike(previous), ...future],
+              past: past.slice(0, -1),
+            });
             onRestore(previous);
           },
   };

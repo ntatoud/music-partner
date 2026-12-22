@@ -34,6 +34,7 @@ export const Dictation = ({ index, onAdd, song }: DictationProps) => {
         autoCapitalize="none"
         lang="fr"
         onValueChange={setText}
+        readOnly={speech === "listening"}
         placeholder="do ré mi, sol croche, la mineur, silence"
         value={text}
       />

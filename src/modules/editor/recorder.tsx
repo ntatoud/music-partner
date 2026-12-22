@@ -2,7 +2,7 @@ import { MicIcon, SquareIcon } from "lucide-react";
 
 import { tempoOf, transcribe } from "#/audio/transcribe.ts";
 import { Button } from "#/components/ui/button.tsx";
-import { useRecorder } from "#/modules/editor/use-recorder.ts";
+import type { useRecorder } from "#/modules/editor/use-recorder.ts";
 import { useWakeLock } from "#/modules/practice/use-wake-lock.ts";
 import { noteName } from "#/music/pitch.ts";
 import type { Song, SongEvent } from "#/music/song/song.ts";
@@ -12,23 +12,25 @@ interface RecorderProps {
     events: readonly SongEvent[],
     settings: Partial<Song>
   ) => void;
+  readonly recorder: ReturnType<typeof useRecorder>;
   readonly song: Song;
 }
 
 /** Notes played on the guitar. The first ones also give the song its tempo. */
-export const Recorder = ({ onAdd, song }: RecorderProps) => {
-  const { start, status, stop, struck } = useRecorder();
+export const Recorder = ({ onAdd, recorder, song }: RecorderProps) => {
+  const { start, status, stop, struck } = recorder;
   const recording = status === "recording";
 
   useWakeLock(recording);
 
   const finish = () => {
-    const tempo = song.events.length === 0 ? tempoOf(struck) : song.tempo;
+    const first = song.events.length === 0;
+    const tempo = first ? tempoOf(struck) : song.tempo;
 
     stop();
 
     if (struck.length > 0) {
-      onAdd(transcribe(struck, tempo, song.tuning), { tempo });
+      onAdd(transcribe(struck, tempo, song.tuning), first ? { tempo } : {});
     }
   };
 

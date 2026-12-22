@@ -33,3 +33,21 @@ test("writes down what is played on the guitar", async ({
     page.getByRole("radio", { exact: true, name: "Noire" })
   ).toBeChecked();
 });
+
+test("stays silent while it records", async ({ browserName, page }) => {
+  test.skip(browserName !== "chromium", "only Chromium plays a file as a mic");
+
+  const listen = page.getByRole("button", { name: "Écouter" });
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await page.getByRole("button", { exact: true, name: "Do" }).click();
+  await page.getByRole("button", { exact: true, name: "Mi" }).click();
+  await page.getByRole("radio", { name: "Guitare" }).click();
+  await listen.click();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(listen).toBeDisabled();
+
+  await page.getByRole("button", { name: "Terminer" }).click();
+  await expect(listen).toBeEnabled();
+});

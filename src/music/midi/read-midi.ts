@@ -155,11 +155,16 @@ const notesOf = (played: readonly Played[]) => {
 
 /** Reads a Standard MIDI File, or gives undefined when it is not one. */
 export const readMidi = (bytes: Uint8Array): MidiFile | undefined => {
+  // WARNING: other files hold long runs of zeros, too many chunks to read.
+  if (textOf(bytes.subarray(0, 4)) !== HEADER) {
+    return undefined;
+  }
+
   const [header, ...others] = chunksIn(bytes);
   const division = uint(header?.data.subarray(4, 6) ?? new Uint8Array());
 
   // WARNING: a division from 0x8000 counts film frames, not notes: no sheet music uses it.
-  if (header?.type !== HEADER || division === 0 || division >= 0x80_00) {
+  if (division === 0 || division >= 0x80_00) {
     return undefined;
   }
 

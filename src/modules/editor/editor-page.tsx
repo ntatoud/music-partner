@@ -14,6 +14,7 @@ import { AddPanel } from "#/modules/editor/add-panel.tsx";
 import { DeleteSongButton } from "#/modules/editor/delete-song-button.tsx";
 import { EventPanel } from "#/modules/editor/event-panel.tsx";
 import { usePlayer } from "#/modules/editor/use-player.ts";
+import { useRecorder } from "#/modules/editor/use-recorder.ts";
 import { useShortcuts } from "#/modules/editor/use-shortcuts.ts";
 import { useUndo } from "#/modules/editor/use-undo.ts";
 import { BackToSongs } from "#/modules/practice/back-to-songs.tsx";
@@ -25,10 +26,19 @@ import type { Song, SongEvent } from "#/music/song/song.ts";
 
 const NONE_RIGHT: ReadonlySet<number> = new Set();
 
+type Settings = Partial<Pick<Song, "signature" | "tempo">>;
+
+interface Moment {
+  readonly events: readonly SongEvent[];
+  readonly index: number;
+  readonly settings: Settings;
+}
+
 /** Every change is saved at once: there is nothing to confirm before leaving. */
 export const EditorPage = ({ song }: { readonly song: Song }) => {
   const navigate = useNavigate();
-  const { listen, listening, preview, stop } = usePlayer(song);
+  const recorder = useRecorder();
+  const { listen, listening, stop, ...player } = usePlayer(song);
   const [refused, setRefused] = useState(false);
   const [chosen, setChosen] = useState(0);
   const measures = useMemo(() => measuresOf(song), [song]);
@@ -36,23 +46,43 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
   const index = Math.min(chosen, events.length - 1);
   const event = events[index];
 
+  const recording =
+    recorder.status === "opening" || recorder.status === "recording";
+
+  const preview = (sounding: SongEvent) => {
+    // WARNING: the microphone would write down what the app plays.
+    if (!recording) {
+      player.preview(sounding);
+    }
+  };
+
   const change = (changes: Partial<Song>) => {
     setRefused(saveSong({ ...song, ...changes }).isErr());
   };
 
-  const { redo, remember, undo } = useUndo({ events, index }, (moment) => {
+  // WARNING: undo only the settings the change replaced, not a tempo chosen since.
+  const nowLike = ({ settings }: Pick<Moment, "settings">): Moment => ({
+    events,
+    index,
+    settings: {
+      ...(settings.signature !== undefined && { signature: song.signature }),
+      ...(settings.tempo !== undefined && { tempo: song.tempo }),
+    },
+  });
+
+  const { redo, remember, undo } = useUndo(nowLike, (moment: Moment) => {
     stop();
-    change({ events: moment.events });
+    change({ ...moment.settings, events: moment.events });
     setChosen(moment.index);
   });
 
   const edit = (
     changed: readonly SongEvent[],
     at: number,
-    settings: Partial<Song> = {}
+    settings: Settings = {}
   ) => {
     stop();
-    remember();
+    remember(nowLike({ settings }));
     change({ ...settings, events: changed });
     setChosen(at);
   };
@@ -61,7 +91,7 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
     edit(events.toSpliced(index, 1), index);
   };
 
-  const add = (added: readonly SongEvent[], settings?: Partial<Song>) => {
+  const add = (added: readonly SongEvent[], settings?: Settings) => {
     const [only] = added;
 
     edit(
@@ -140,12 +170,12 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
           <Redo2Icon />
         </Button>
         <Button
-          disabled={event === undefined}
+          disabled={event === undefined || recording}
           onClick={() => {
             if (listening) {
               stop();
             } else {
-              void listen(index, setChosen);
+              void listen(index === events.length - 1 ? 0 : index, setChosen);
             }
           }}
           size="touch"
@@ -197,7 +227,18 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
           />
         </>
       )}
-      <AddPanel index={index} onAdd={add} song={song} />
+      <AddPanel
+        index={index}
+        onAdd={add}
+        recorder={{
+          ...recorder,
+          start: async () => {
+            stop();
+            await recorder.start();
+          },
+        }}
+        song={song}
+      />
     </main>
   );
 };

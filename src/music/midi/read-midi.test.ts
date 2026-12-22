@@ -58,6 +58,7 @@ describe("MIDI file, written byte by byte from its specification", () => {
       readMidi(new TextEncoder().encode("RIFF, not MIDI"))
     ).toBeUndefined();
     expect(readMidi(new Uint8Array())).toBeUndefined();
+    expect(readMidi(new Uint8Array(1_000_000))).toBeUndefined();
   });
 
   it("keeps what a file cut short still says", () => {

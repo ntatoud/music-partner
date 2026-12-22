@@ -79,16 +79,27 @@ export const recogniseSpeech = async (
     return Result.err("unavailable");
   }
 
-  const ready = await Result.tryPromise(
-    async () => await isModelReady(SpeechRecognition)
+  const stopped = Promise.withResolvers<boolean>();
+
+  signal.addEventListener(
+    "abort",
+    () => {
+      stopped.resolve(false);
+    },
+    { once: true }
   );
 
-  if (ready.isErr() || !ready.value) {
-    return Result.err("unavailable");
-  }
+  const ready = await Result.tryPromise(
+    async () =>
+      await Promise.race([isModelReady(SpeechRecognition), stopped.promise])
+  );
 
   if (signal.aborted) {
     return Result.ok(undefined);
+  }
+
+  if (ready.isErr() || !ready.value) {
+    return Result.err("unavailable");
   }
 
   const recognition = new SpeechRecognition();

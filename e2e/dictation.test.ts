@@ -35,6 +35,7 @@ test("dictates into the microphone when the voice stays on the device", async ({
   await words.fill("sol");
   await page.getByRole("button", { name: "Dicter au micro" }).click();
   await expect(words).toHaveValue("sol do ré mi mineur");
+  await expect(words).not.toBeEditable();
   await page.getByRole("button", { name: "Arrêter la dictée" }).click();
   await page.getByRole("button", { name: "Ajouter au morceau" }).click();
   await expect(
@@ -58,4 +59,26 @@ test("offers no microphone when the voice would leave the device", async ({
   await expect(
     page.getByRole("button", { name: "Dicter au micro" })
   ).toHaveCount(0);
+});
+
+test("stops a dictation while the browser downloads French", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      SpeechRecognition: Object.assign(EventTarget, {
+        available: async () => await Promise.resolve("downloadable"),
+        install: async () => await Promise.withResolvers().promise,
+      }),
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await page.getByRole("radio", { name: "Dicter" }).click();
+  await page.getByRole("button", { name: "Dicter au micro" }).click();
+  await page.getByRole("button", { name: "Arrêter la dictée" }).click();
+
+  await expect(
+    page.getByRole("button", { name: "Dicter au micro" })
+  ).toBeVisible();
 });

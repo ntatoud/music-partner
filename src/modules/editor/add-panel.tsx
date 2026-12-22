@@ -5,6 +5,7 @@ import { Dictation } from "#/modules/editor/dictation.tsx";
 import { FileImport } from "#/modules/editor/file-import.tsx";
 import { NotePalette } from "#/modules/editor/note-palette.tsx";
 import { Recorder } from "#/modules/editor/recorder.tsx";
+import type { useRecorder } from "#/modules/editor/use-recorder.ts";
 import type { Song, SongEvent } from "#/music/song/song.ts";
 
 const WAYS = [
@@ -23,11 +24,12 @@ interface AddPanelProps {
     events: readonly SongEvent[],
     settings?: Partial<Song>
   ) => void;
+  readonly recorder: ReturnType<typeof useRecorder>;
   readonly song: Song;
 }
 
 /** All the ways to add notes to the song. */
-export const AddPanel = ({ index, onAdd, song }: AddPanelProps) => {
+export const AddPanel = ({ index, onAdd, recorder, song }: AddPanelProps) => {
   const [way, setWay] = useState<string>("notes");
 
   return (
@@ -38,13 +40,18 @@ export const AddPanel = ({ index, onAdd, song }: AddPanelProps) => {
         </h2>
         <Choice
           label="Façon d’ajouter"
-          onValueChange={setWay}
+          onValueChange={(chosen) => {
+            recorder.stop();
+            setWay(chosen);
+          }}
           options={WAYS}
           value={way}
         />
       </div>
       {way === "words" && <Dictation index={index} onAdd={onAdd} song={song} />}
-      {way === "guitar" && <Recorder onAdd={onAdd} song={song} />}
+      {way === "guitar" && (
+        <Recorder onAdd={onAdd} recorder={recorder} song={song} />
+      )}
       {way === "file" && <FileImport onAdd={onAdd} song={song} />}
       {(way === "notes" || way === "chords") && (
         <NotePalette
