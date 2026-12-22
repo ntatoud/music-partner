@@ -54,7 +54,7 @@ export const NowPlaying = ({ heard, index, song }: NowPlayingProps) => {
   }
 
   return (
-    <div className="short:w-56 short:flex-wrap short:content-start flex shrink-0 items-end gap-4">
+    <div className="short:w-56 short:flex-wrap short:content-start flex shrink-0 items-end gap-6">
       <p
         className="short:text-5xl text-7xl leading-none font-bold sm:text-8xl"
         data-testid="now"
@@ -66,15 +66,15 @@ export const NowPlaying = ({ heard, index, song }: NowPlayingProps) => {
           .map((position) => positionText(position))
           .join(", ")}
       </p>
-      <Verdict heard={heard} song={song} />
       {next !== undefined && (
-        <p className="text-muted-foreground text-right">
+        <p className="text-muted-foreground">
           Ensuite
           <span className="short:text-xl block text-3xl leading-tight font-semibold">
             {eventName(song, next)}
           </span>
         </p>
       )}
+      <Verdict heard={heard} song={song} />
     </div>
   );
 };
