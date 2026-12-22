@@ -1,3 +1,5 @@
+import { Result } from "better-result";
+
 // oxlint-disable-next-line import/default -- Vite makes the default export of a ?url import
 import workletUrl from "#/audio/realtime/listen.worklet.ts?worker&url";
 import type { Reading } from "#/audio/realtime/listener.ts";
@@ -9,87 +11,100 @@ const BEEP_FREQUENCY = 1000;
 
 type OnReading = (reading: Reading) => void;
 
-/** Opens the microphone. Call it from a click: iOS refuses sound otherwise. */
-export const openMicrophone = async (onReading: OnReading) => {
-  const context = new AudioContext({ latencyHint: "interactive" });
+const connect = async (context: AudioContext, onReading: OnReading) => {
+  await context.resume();
 
-  try {
-    await context.resume();
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: {
+      autoGainControl: false,
+      echoCancellation: false,
+      noiseSuppression: false,
+    },
+  });
 
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        autoGainControl: false,
-        echoCancellation: false,
-        noiseSuppression: false,
-      },
-    });
+  await context.audioWorklet.addModule(workletUrl);
 
-    await context.audioWorklet.addModule(workletUrl);
+  const source = context.createMediaStreamSource(stream);
 
-    const source = context.createMediaStreamSource(stream);
+  const node = new AudioWorkletNode(context, "listen", {
+    numberOfOutputs: 0,
+  });
 
-    const node = new AudioWorkletNode(context, "listen", {
-      numberOfOutputs: 0,
-    });
+  const listeners = new Set<OnReading>([onReading]);
 
-    const listeners = new Set<OnReading>([onReading]);
+  node.port.addEventListener("message", ({ data }: MessageEvent<Reading>) => {
+    for (const listener of listeners) {
+      listener(data);
+    }
+  });
+  node.port.start();
+  source.connect(node);
 
-    node.port.addEventListener("message", ({ data }: MessageEvent<Reading>) => {
-      for (const listener of listeners) {
-        listener(data);
-      }
-    });
-    node.port.start();
-    source.connect(node);
+  const beepAt = (time: number) => {
+    const beep = new OscillatorNode(context, { frequency: BEEP_FREQUENCY });
 
-    const beepAt = (time: number) => {
-      const beep = new OscillatorNode(context, { frequency: BEEP_FREQUENCY });
+    beep.connect(context.destination);
+    beep.start(time);
+    beep.stop(time + BEEP_LENGTH);
+  };
 
-      beep.connect(context.destination);
-      beep.start(time);
-      beep.stop(time + BEEP_LENGTH);
+  const measureRoundTrip = async () => {
+    const readings: Reading[] = [];
+
+    const collect = (reading: Reading) => {
+      readings.push(reading);
     };
 
-    const measureRoundTrip = async () => {
-      const readings: Reading[] = [];
+    const beeps = Array.from(
+      { length: BEEPS },
+      (_, index) => context.currentTime + BEEP_GAP * (index + 1)
+    );
 
-      const collect = (reading: Reading) => {
-        readings.push(reading);
-      };
+    listeners.add(collect);
 
-      const beeps = Array.from(
-        { length: BEEPS },
-        (_, index) => context.currentTime + BEEP_GAP * (index + 1)
-      );
+    for (const beep of beeps) {
+      beepAt(beep);
+    }
 
-      listeners.add(collect);
+    const played = Promise.withResolvers<undefined>();
 
-      for (const beep of beeps) {
-        beepAt(beep);
-      }
+    setTimeout(played.resolve, BEEP_GAP * (BEEPS + 1) * 1000);
+    await played.promise;
+    listeners.delete(collect);
 
-      const played = Promise.withResolvers<undefined>();
+    return medianRoundTrip(beeps, readings);
+  };
 
-      setTimeout(played.resolve, BEEP_GAP * (BEEPS + 1) * 1000);
-      await played.promise;
-      listeners.delete(collect);
+  const close = async () => {
+    for (const track of stream.getTracks()) {
+      track.stop();
+    }
 
-      return medianRoundTrip(beeps, readings);
-    };
-
-    const close = async () => {
-      for (const track of stream.getTracks()) {
-        track.stop();
-      }
-
-      await context.close();
-    };
-
-    return { close, measureRoundTrip };
-  } catch (error) {
     await context.close();
-    throw error;
-  }
+  };
+
+  return { close, measureRoundTrip };
 };
 
-export type Microphone = Awaited<ReturnType<typeof openMicrophone>>;
+export type Microphone = Awaited<ReturnType<typeof connect>>;
+
+/** Opens the microphone. Call it from a click: iOS refuses sound otherwise. */
+export const openMicrophone = async (onReading: OnReading) => {
+  const context = Result.try(
+    () => new AudioContext({ latencyHint: "interactive" })
+  );
+
+  if (context.isErr()) {
+    return Result.err(context.error);
+  }
+
+  const microphone = await Result.tryPromise(
+    async () => await connect(context.value, onReading)
+  );
+
+  if (microphone.isErr()) {
+    await context.value.close();
+  }
+
+  return microphone;
+};

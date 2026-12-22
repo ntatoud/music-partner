@@ -89,18 +89,20 @@ export const usePractice = (song: Song, tempo: number) => {
       },
       signal: controller.signal,
       startIndex,
-    }).finally(() => {
-      if (session.current === controller) {
-        session.current = undefined;
-        setPractice((before) => ({ ...before, activity: "idle", index: 0 }));
-      }
     });
+
+    if (session.current === controller) {
+      session.current = undefined;
+      setPractice((before) => ({ ...before, activity: "idle", index: 0 }));
+    }
   };
 
   const play = async () => {
     const { signal } = begin({ activity: "opening", right: new Set() });
 
-    const opened = openMicrophone((reading) => {
+    following.current = undefined;
+
+    const opened = await openMicrophone((reading) => {
       const before = following.current;
 
       if (signal.aborted || before?.index === undefined) {
@@ -120,36 +122,34 @@ export const usePractice = (song: Song, tempo: number) => {
       }
     });
 
-    try {
-      following.current = undefined;
-
-      const microphone = await opened;
-
-      const close = () => {
-        void microphone.close();
-      };
-
-      if (signal.aborted) {
-        close();
-
-        return;
-      }
-
-      signal.addEventListener("abort", close, { once: true });
-
-      const first = followFrom(song, index);
-
-      following.current = first;
-      setPractice((before) => ({
-        ...before,
-        activity: "playing",
-        index: first.index ?? 0,
-      }));
-    } catch {
+    if (opened.isErr()) {
       if (!signal.aborted) {
         setPractice((before) => ({ ...before, activity: "refused" }));
       }
+
+      return;
     }
+
+    const close = () => {
+      void opened.value.close();
+    };
+
+    if (signal.aborted) {
+      close();
+
+      return;
+    }
+
+    signal.addEventListener("abort", close, { once: true });
+
+    const first = followFrom(song, index);
+
+    following.current = first;
+    setPractice((before) => ({
+      ...before,
+      activity: "playing",
+      index: first.index ?? 0,
+    }));
   };
 
   const goTo = (chosen: number) => {
