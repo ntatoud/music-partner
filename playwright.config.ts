@@ -27,6 +27,7 @@ export default defineConfig({
   webServer: {
     command: "vp dev",
     reuseExistingServer: true,
+    stdout: "pipe",
     url: "http://localhost:3000",
   },
 });
