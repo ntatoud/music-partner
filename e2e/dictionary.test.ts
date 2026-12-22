@@ -22,8 +22,7 @@ test("plays the chosen note or chord and shows where it is", async ({
 
   const started = async () => await page.evaluate(() => window.notesStarted);
 
-  await page.goto("/tuner");
-  await expect(page.getByRole("button", { name: "Écouter" })).toBeEnabled();
+  await page.goto("/");
   await page.getByRole("link", { name: "Dictionnaire" }).click();
 
   const note = page.getByRole("button", { exact: true, name: "Mi4" });
