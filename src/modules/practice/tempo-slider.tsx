@@ -16,18 +16,21 @@ export const TempoSlider = ({ onTempoChange, tempo }: TempoSliderProps) => {
   const hydrated = useHydrated();
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-60 flex-1 items-center gap-3">
       <Button
         aria-label="Ralentir"
         disabled={!hydrated || tempo <= SLOWEST}
         onClick={() => {
           onTempoChange(tempo - 1);
         }}
-        size="icon"
+        size="touch-icon"
         variant="outline"
       >
         <MinusIcon />
       </Button>
+      <output className="w-9 text-center text-lg font-semibold tabular-nums">
+        {tempo}
+      </output>
       <Slider
         aria-label="Tempo"
         disabled={!hydrated}
@@ -42,7 +45,7 @@ export const TempoSlider = ({ onTempoChange, tempo }: TempoSliderProps) => {
         onClick={() => {
           onTempoChange(tempo + 1);
         }}
-        size="icon"
+        size="touch-icon"
         variant="outline"
       >
         <PlusIcon />

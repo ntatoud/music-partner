@@ -45,7 +45,7 @@ export interface Song {
 export const measureDuration = ({ beats, unit }: TimeSignature) =>
   (beats * WHOLE) / unit;
 
-const positionsOf = (event: SongEvent) => {
+export const positionsOf = (event: SongEvent): readonly Position[] => {
   if (event.kind === "rest") {
     return [];
   }
@@ -58,3 +58,41 @@ export const midisOf = (tuning: Tuning, event: SongEvent) =>
   positionsOf(event)
     .toSorted((left, right) => right.string - left.string)
     .map((position) => midiAt(tuning, position));
+
+/** The measure where each event starts, counted from 1. */
+export const measuresOf = ({ events, signature }: Song) =>
+  events.map((_, index) => {
+    const start = events
+      .slice(0, index)
+      // oxlint-disable-next-line unicorn/no-array-reduce -- a plain sum
+      .reduce((sum, { duration }) => sum + duration, 0);
+
+    return Math.floor(start / measureDuration(signature)) + 1;
+  });
+
+const FEWEST_FRETS = 7;
+
+/** The part of the neck a song needs, from the nut when an open string is played. */
+export const fretRangeOf = ({ events }: Song) => {
+  const frets = events.flatMap((event) =>
+    positionsOf(event).map(({ fret }) => fret)
+  );
+
+  const from = Math.max(0, Math.min(...frets) - 1);
+
+  return { from, to: Math.max(from + FEWEST_FRETS, ...frets) };
+};
+
+/** What to prepare for: the next note, or the next chord with another name. */
+export const comingAfter = ({ events }: Song, index: number) => {
+  const now = events[index];
+
+  return events
+    .slice(index + 1)
+    .find(
+      (event) =>
+        event.kind === "note" ||
+        (event.kind === "chord" &&
+          (now?.kind !== "chord" || now.name !== event.name))
+    );
+};

@@ -1,25 +1,9 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vite-plus/test";
 
 import { listenTo } from "#/audio/testing/listen-to.ts";
-
-const HEADER_BYTES = 44;
-const SAMPLE_BYTES = 2;
-const FULL_SCALE = 32_768;
-const RATE = 22_050;
+import { RATE, readRecording } from "#/audio/testing/recording.ts";
 
 const PLAYED_IN_RECORDING = [40, 45, 50, 55, 59, 64, 44, 49, 69, 74];
-
-const readRecording = () => {
-  const bytes = readFileSync("test/recordings/guitar-notes.wav");
-
-  return Float32Array.from(
-    { length: (bytes.length - HEADER_BYTES) / SAMPLE_BYTES },
-    (_, index) =>
-      bytes.readInt16LE(HEADER_BYTES + index * SAMPLE_BYTES) / FULL_SCALE
-  );
-};
 
 describe("notes heard in a real guitar recording", () => {
   it("hears each note of a real guitar once, with none missed or invented", () => {
