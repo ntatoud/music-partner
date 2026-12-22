@@ -3,6 +3,7 @@ import {
   ACESFilmicToneMapping,
   BufferGeometry,
   DirectionalLight,
+  HemisphereLight,
   Material,
   MathUtils,
   Mesh,
@@ -94,6 +95,30 @@ const framingOf = (
   };
 };
 
+const drawsOnProcessor = () => {
+  const context = document.createElement("canvas").getContext("webgl2");
+  const names = context?.getExtension("WEBGL_debug_renderer_info");
+
+  if (!context || !names) {
+    return false;
+  }
+
+  const name: unknown = context.getParameter(names.UNMASKED_RENDERER_WEBGL);
+
+  context.getExtension("WEBGL_lose_context")?.loseContext();
+
+  return /swiftshader|llvmpipe|software|basic render/iu.test(String(name));
+};
+
+const createReflections = (renderer: WebGLRenderer) => {
+  const room = new PMREMGenerator(renderer);
+  const reflections = room.fromScene(new RoomEnvironment(), 0.03);
+
+  room.dispose();
+
+  return reflections;
+};
+
 const pressedStrings = (positions: readonly Position[]) =>
   new Map(
     positions.map(({ fret, string }) => {
@@ -133,12 +158,13 @@ const disposeOf = (scene: Scene) => {
  * only while something moves, to spare the battery.
  */
 export const createGuitarScene = (container: HTMLElement, range: FretRange) => {
-  const renderer = new WebGLRenderer({ alpha: true, antialias: true });
+  const plain = drawsOnProcessor();
+  const renderer = new WebGLRenderer({ alpha: true, antialias: !plain });
   const stillness = matchMedia("(prefers-reduced-motion: reduce)");
   const scene = new Scene();
   const camera = new PerspectiveCamera(32, 1, 0.1, 100);
   const controls = new OrbitControls(camera, renderer.domElement);
-  const materials = createMaterials();
+  const materials = createMaterials(plain);
   const guitar = createGuitar(materials);
   const drawStrings = createStrings(guitar, materials);
   const markers = createMarkers(guitar, range.to - range.from > MANY_FRETS);
@@ -148,7 +174,7 @@ export const createGuitarScene = (container: HTMLElement, range: FretRange) => {
     lift: 0,
     pressed: new Map(),
     rightAge: 1,
-    resolution: Math.min(devicePixelRatio, 2),
+    resolution: plain ? LOWEST_RESOLUTION : Math.min(devicePixelRatio, 2),
     ring: 0,
     slowFrames: 0,
     view: "neck",
@@ -156,7 +182,7 @@ export const createGuitarScene = (container: HTMLElement, range: FretRange) => {
 
   renderer.setPixelRatio(motion.resolution);
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !plain;
   renderer.shadowMap.type = PCFShadowMap;
   // WARNING: only what never moves may cast a shadow, as shadows are drawn once.
   renderer.shadowMap.autoUpdate = false;
@@ -164,12 +190,14 @@ export const createGuitarScene = (container: HTMLElement, range: FretRange) => {
   renderer.domElement.className = "absolute inset-0 touch-none";
   container.replaceChildren(renderer.domElement);
 
-  const room = new PMREMGenerator(renderer);
-  const environment = room.fromScene(new RoomEnvironment(), 0.03);
+  const reflections = plain ? undefined : createReflections(renderer);
 
-  scene.environment = environment.texture;
+  scene.environment = reflections?.texture ?? null;
   scene.environmentIntensity = 0.85;
-  room.dispose();
+
+  if (plain) {
+    scene.add(new HemisphereLight(0xff_ff_ff, 0x8a_80_78, 2.5));
+  }
 
   const sun = new DirectionalLight(0xff_f1_d8, 2.6);
 
@@ -287,7 +315,7 @@ export const createGuitarScene = (container: HTMLElement, range: FretRange) => {
       controls.dispose();
       markers.dispose();
       disposeOf(scene);
-      environment.dispose();
+      reflections?.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     },
