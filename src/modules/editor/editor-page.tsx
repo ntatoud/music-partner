@@ -139,9 +139,20 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
           />
           <EventPanel
             event={event}
+            index={index}
             onDelete={() => {
               change({ events: song.events.toSpliced(index, 1) });
               setChosen(index);
+            }}
+            onEventChange={(changed) => {
+              change({ events: song.events.with(index, changed) });
+              preview(changed);
+            }}
+            onMove={(to) => {
+              change({
+                events: song.events.toSpliced(index, 1).toSpliced(to, 0, event),
+              });
+              setChosen(to);
             }}
             song={song}
           />
