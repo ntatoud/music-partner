@@ -1,3 +1,4 @@
+import { Result } from "better-result";
 import { FileUpIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -53,11 +54,19 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
   };
 
   const addRecording = async (chosen: File, signal: AbortSignal) => {
-    const struck = await readRecordedNotes(chosen, signal);
+    const heard = await readRecordedNotes(chosen, signal);
 
     if (signal.aborted) {
       return;
     }
+
+    if (heard.isErr()) {
+      setStatus("unreadable");
+
+      return;
+    }
+
+    const struck = heard.value;
 
     // WARNING: the song may have changed while the file was read.
     const { current } = latest;
@@ -80,26 +89,30 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
     setStatus("reading");
     setFile(undefined);
 
-    try {
-      const midi = readMidi(new Uint8Array(await chosen.arrayBuffer()));
+    const midi = await Result.tryPromise(async () =>
+      readMidi(new Uint8Array(await chosen.arrayBuffer()))
+    );
 
-      if (midi === undefined) {
-        await addRecording(chosen, controller.signal);
-
-        return;
-      }
-
-      const [only, ...others] = midi.parts;
-
-      setStatus(only === undefined ? "unreadable" : "idle");
-
-      if (only !== undefined && others.length === 0) {
-        add(midi, only);
-      } else {
-        setFile(midi);
-      }
-    } catch {
+    if (midi.isErr()) {
       setStatus("unreadable");
+
+      return;
+    }
+
+    if (midi.value === undefined) {
+      await addRecording(chosen, controller.signal);
+
+      return;
+    }
+
+    const [only, ...others] = midi.value.parts;
+
+    setStatus(only === undefined ? "unreadable" : "idle");
+
+    if (only !== undefined && others.length === 0) {
+      add(midi.value, only);
+    } else {
+      setFile(midi.value);
     }
   };
 

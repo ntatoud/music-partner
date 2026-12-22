@@ -1,3 +1,5 @@
+import { Result } from "better-result";
+
 import { SILENT, trackNote } from "#/audio/note-tracker.ts";
 import { createListener } from "#/audio/realtime/listener.ts";
 import { struckNote } from "#/audio/transcribe.ts";
@@ -43,12 +45,21 @@ const mixed = (sound: AudioBuffer) => {
 };
 
 /**
- * The notes played in a sound file, on this device only. Rejects a file the
+ * The notes played in a sound file, on this device only. Fails on a file the
  * browser cannot decode.
  */
 export const readRecordedNotes = async (file: Blob, signal: AbortSignal) => {
-  const context = new OfflineAudioContext(1, 1, DECODED_RATE);
-  const sound = await context.decodeAudioData(await file.arrayBuffer());
+  const decoded = await Result.tryPromise(async () => {
+    const context = new OfflineAudioContext(1, 1, DECODED_RATE);
+
+    return await context.decodeAudioData(await file.arrayBuffer());
+  });
+
+  if (decoded.isErr()) {
+    return Result.err(decoded.error);
+  }
+
+  const sound = decoded.value;
   const samples = mixed(sound);
   const { listen, struck } = listenForNotes(sound.sampleRate);
   const step = sound.sampleRate * SECONDS_AT_ONCE;
@@ -70,5 +81,5 @@ export const readRecordedNotes = async (file: Blob, signal: AbortSignal) => {
 
   await listenFrom(0);
 
-  return struck;
+  return Result.ok(struck);
 };
