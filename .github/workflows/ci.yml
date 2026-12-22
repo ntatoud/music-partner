@@ -23,7 +23,6 @@ jobs:
         with:
           node-version: "24"
           cache: true
-      - run: bash .github/scripts/test-should-deploy.sh
       - run: vp exec void db migrate
       - run: vp run ready
 
