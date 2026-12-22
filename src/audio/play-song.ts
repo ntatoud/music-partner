@@ -1,3 +1,5 @@
+import { Result } from "better-result";
+
 import { pluck } from "#/audio/pluck.ts";
 import { secondsOf } from "#/music/song/duration.ts";
 import { midisOf } from "#/music/song/song.ts";
@@ -31,7 +33,13 @@ export const playSong = async (
   song: Pick<Song, "events" | "tuning">,
   { getTempo, onEvent, signal, startIndex = 0 }: PlaySongOptions
 ) => {
-  const context = new AudioContext();
+  const created = Result.try(() => new AudioContext());
+
+  if (created.isErr()) {
+    return Result.err(created.error);
+  }
+
+  const context = created.value;
 
   const guitar = new GainNode(context);
 
@@ -79,7 +87,15 @@ export const playSong = async (
     signal.removeEventListener("abort", stop);
   };
 
-  try {
+  const announce = async (index: number, start: number) => {
+    await waitUntil(start);
+
+    if (!signal.aborted) {
+      onEvent?.(index);
+    }
+  };
+
+  const played = await Result.tryPromise(async () => {
     await context.resume();
 
     const midis = song.events.flatMap((event) => midisOf(song.tuning, event));
@@ -105,14 +121,6 @@ export const playSong = async (
       source.connect(envelope).connect(guitar);
       source.start(start);
       source.stop(end);
-    };
-
-    const announce = async (index: number, start: number) => {
-      await waitUntil(start);
-
-      if (!signal.aborted) {
-        onEvent?.(index);
-      }
     };
 
     const playFrom = async (index: number, planned: number): Promise<void> => {
@@ -143,7 +151,9 @@ export const playSong = async (
     };
 
     await playFrom(startIndex, context.currentTime + COUNT_IN);
-  } finally {
-    await context.close();
-  }
+  });
+
+  await context.close();
+
+  return played;
 };

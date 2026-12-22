@@ -53,18 +53,19 @@ export const ListenPage = () => {
 
     tracking.current = SILENT;
 
-    try {
-      microphone.current = await openMicrophone((reading) => {
-        tracking.current = trackNote(tracking.current, reading);
+    const opened = await openMicrophone((reading) => {
+      tracking.current = trackNote(tracking.current, reading);
 
-        if (tracking.current.started !== undefined) {
-          setNote(tracking.current.started);
-        }
-      });
-      setStatus("listening");
-    } catch {
-      setStatus("refused");
+      if (tracking.current.started !== undefined) {
+        setNote(tracking.current.started);
+      }
+    });
+
+    if (opened.isOk()) {
+      microphone.current = opened.value;
     }
+
+    setStatus(opened.isOk() ? "listening" : "refused");
   };
 
   const stop = async () => {

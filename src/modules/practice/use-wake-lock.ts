@@ -1,20 +1,24 @@
+import { Result } from "better-result";
 import { useEffect } from "react";
 
 const keepScreenOn = async (signal: AbortSignal) => {
-  try {
-    const lock = await navigator.wakeLock.request("screen");
+  const lock = await Result.tryPromise(
+    async () => await navigator.wakeLock.request("screen")
+  );
 
-    const release = () => {
-      void lock.release();
-    };
+  // WARNING: a browser may lack wake locks or refuse one; the screen then turns off as usual.
+  if (lock.isErr()) {
+    return;
+  }
 
-    if (signal.aborted) {
-      release();
-    } else {
-      signal.addEventListener("abort", release, { once: true });
-    }
-  } catch {
-    // WARNING: a browser may lack wake locks or refuse one; the screen then turns off as usual.
+  const release = () => {
+    void lock.value.release();
+  };
+
+  if (signal.aborted) {
+    release();
+  } else {
+    signal.addEventListener("abort", release, { once: true });
   }
 };
 
