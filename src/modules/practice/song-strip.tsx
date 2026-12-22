@@ -72,7 +72,7 @@ export const SongStrip = ({
               at > 0 && (measures[at] === measures[at - 1] ? "ml-1" : "ml-5")
             )}
             data-index={at}
-            // oxlint-disable-next-line react/no-array-index-key -- an event has no other identity, and the song never changes here
+            // oxlint-disable-next-line react/no-array-index-key -- an event has no other identity, and its box keeps no state
             key={at}
             style={{ "--event-width": widthOf(event.duration) }}
             value={String(at)}
