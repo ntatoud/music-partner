@@ -96,3 +96,50 @@ test("adds a note of any octave and any chord", async ({ page }) => {
   await page.getByRole("button", { name: "Un demi-ton plus bas" }).click();
   await expect(notes.nth(3)).toHaveText("Simaj7");
 });
+
+test("undoes a mistake with a button or the keyboard", async ({ page }) => {
+  const notes = page
+    .getByRole("radiogroup", { name: "Position dans le morceau" })
+    .getByRole("radio");
+
+  const undo = page.getByRole("button", { name: "Annuler la modification" });
+
+  await expect(undo).toBeDisabled();
+  await page.getByRole("button", { exact: true, name: "Do" }).click();
+  await page.getByRole("button", { exact: true, name: "Mi" }).click();
+  await page.getByRole("button", { exact: true, name: "Sol" }).click();
+  await notes.nth(1).click();
+
+  await page.keyboard.press("Delete");
+  await expect(notes).toHaveText(["Do", "Sol"]);
+  await page.keyboard.press("Control+z");
+  await expect(notes).toHaveText(["Do", "Mi", "Sol"]);
+  await expect(notes.nth(1)).toBeChecked();
+  await page.keyboard.press("Control+Shift+Z");
+  await expect(notes).toHaveText(["Do", "Sol"]);
+
+  await undo.click();
+  await undo.click();
+  await expect(notes).toHaveText(["Do", "Mi"]);
+
+  await page.getByRole("textbox", { name: "Titre" }).press("Backspace");
+  await expect(notes).toHaveText(["Do", "Mi"]);
+});
+
+test("plays the song from the chosen note and stops at its end", async ({
+  page,
+}) => {
+  const notes = page
+    .getByRole("radiogroup", { name: "Position dans le morceau" })
+    .getByRole("radio");
+
+  await page.getByRole("slider", { name: "Tempo" }).press("End");
+  await page.getByRole("button", { exact: true, name: "Do" }).click();
+  await page.getByRole("button", { exact: true, name: "Mi" }).click();
+  await notes.nth(0).click();
+  await page.getByRole("button", { name: "Écouter" }).click();
+
+  await expect(page.getByRole("button", { name: "Arrêter" })).toBeVisible();
+  await expect(notes.nth(1)).toBeChecked();
+  await expect(page.getByRole("button", { name: "Écouter" })).toBeVisible();
+});

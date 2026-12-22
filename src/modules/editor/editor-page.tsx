@@ -1,12 +1,21 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { PlayIcon } from "lucide-react";
+import {
+  PlayIcon,
+  Redo2Icon,
+  SquareIcon,
+  Undo2Icon,
+  Volume2Icon,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { Button } from "#/components/ui/button.tsx";
 import { Input } from "#/components/ui/input.tsx";
 import { DeleteSongButton } from "#/modules/editor/delete-song-button.tsx";
 import { EventPanel } from "#/modules/editor/event-panel.tsx";
 import { NotePalette } from "#/modules/editor/note-palette.tsx";
-import { usePreview } from "#/modules/editor/use-preview.ts";
+import { usePlayer } from "#/modules/editor/use-player.ts";
+import { useShortcuts } from "#/modules/editor/use-shortcuts.ts";
+import { useUndo } from "#/modules/editor/use-undo.ts";
 import { BackToSongs } from "#/modules/practice/back-to-songs.tsx";
 import { SongStrip } from "#/modules/practice/song-strip.tsx";
 import { TempoSlider } from "#/modules/practice/tempo-slider.tsx";
@@ -19,32 +28,40 @@ const NONE_RIGHT: ReadonlySet<number> = new Set();
 /** Every change is saved at once: there is nothing to confirm before leaving. */
 export const EditorPage = ({ song }: { readonly song: Song }) => {
   const navigate = useNavigate();
-  const preview = usePreview(song);
+  const { listen, listening, preview, stop } = usePlayer(song);
   const [refused, setRefused] = useState(false);
   const [chosen, setChosen] = useState(0);
   const measures = useMemo(() => measuresOf(song), [song]);
-  const index = Math.min(chosen, song.events.length - 1);
-  const event = song.events[index];
+  const { events } = song;
+  const index = Math.min(chosen, events.length - 1);
+  const event = events[index];
 
   const change = (changes: Partial<Song>) => {
     setRefused(saveSong({ ...song, ...changes }).isErr());
   };
 
-  const choose = (at: number) => {
-    const now = song.events[at];
+  const { redo, remember, undo } = useUndo({ events, index }, (moment) => {
+    stop();
+    change({ events: moment.events });
+    setChosen(moment.index);
+  });
 
+  const edit = (changed: readonly SongEvent[], at: number) => {
+    stop();
+    remember();
+    change({ events: changed });
     setChosen(at);
-
-    if (now !== undefined) {
-      preview(now);
-    }
   };
 
-  const add = (added: SongEvent) => {
-    change({ events: song.events.toSpliced(index + 1, 0, added) });
-    setChosen(index + 1);
-    preview(added);
+  const remove = () => {
+    edit(events.toSpliced(index, 1), index);
   };
+
+  useShortcuts({
+    onDelete: event === undefined ? undefined : remove,
+    onRedo: redo,
+    onUndo: undo,
+  });
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-4 px-4 pt-2 pb-4">
@@ -77,20 +94,56 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
           bloqué.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex">
         <TempoSlider
           onTempoChange={(tempo) => {
             change({ tempo });
           }}
           tempo={song.tempo}
         />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          aria-label="Annuler la modification"
+          disabled={undo === undefined}
+          onClick={undo}
+          size="touch-icon"
+          variant="outline"
+        >
+          <Undo2Icon />
+        </Button>
+        <Button
+          aria-label="Rétablir la modification"
+          disabled={redo === undefined}
+          onClick={redo}
+          size="touch-icon"
+          variant="outline"
+        >
+          <Redo2Icon />
+        </Button>
+        <Button
+          disabled={event === undefined}
+          onClick={() => {
+            if (listening) {
+              stop();
+            } else {
+              void listen(index, setChosen);
+            }
+          }}
+          size="touch"
+          variant="outline"
+        >
+          {listening ? <SquareIcon /> : <Volume2Icon />}
+          {listening ? "Arrêter" : "Écouter"}
+        </Button>
         <Link
+          aria-label="Jouer ce morceau"
           className="bg-primary text-primary-foreground flex h-12 items-center gap-2 rounded-lg px-4 font-medium"
           params={{ songId: song.id }}
           to="/songs/$songId"
         >
           <PlayIcon aria-hidden className="size-5" />
-          Jouer ce morceau
+          Jouer
         </Link>
       </div>
       {event !== undefined && (
@@ -99,32 +152,41 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
             disabled={false}
             index={index}
             measures={measures}
-            onIndexChange={choose}
+            onIndexChange={(at) => {
+              const now = events[at];
+
+              setChosen(at);
+
+              if (now !== undefined) {
+                preview(now);
+              }
+            }}
             right={NONE_RIGHT}
             song={song}
           />
           <EventPanel
             event={event}
             index={index}
-            onDelete={() => {
-              change({ events: song.events.toSpliced(index, 1) });
-              setChosen(index);
-            }}
+            onDelete={remove}
             onEventChange={(changed) => {
-              change({ events: song.events.with(index, changed) });
+              edit(events.with(index, changed), index);
               preview(changed);
             }}
             onMove={(to) => {
-              change({
-                events: song.events.toSpliced(index, 1).toSpliced(to, 0, event),
-              });
-              setChosen(to);
+              edit(events.toSpliced(index, 1).toSpliced(to, 0, event), to);
             }}
             song={song}
           />
         </>
       )}
-      <NotePalette index={index} onAdd={add} song={song} />
+      <NotePalette
+        index={index}
+        onAdd={(added) => {
+          edit(events.toSpliced(index + 1, 0, added), index + 1);
+          preview(added);
+        }}
+        song={song}
+      />
     </main>
   );
 };

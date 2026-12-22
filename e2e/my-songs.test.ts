@@ -29,7 +29,7 @@ test("keeps a new song on the device until it is deleted", async ({ page }) => {
 
   await page.getByRole("link", { name: "Modifier Ma berceuse" }).click();
   await page.getByRole("button", { name: "Supprimer le morceau" }).click();
-  await page.getByRole("button", { name: "Annuler" }).click();
+  await page.getByRole("button", { exact: true, name: "Annuler" }).click();
   await expect(page.getByRole("textbox", { name: "Titre" })).toBeVisible();
 
   await page.getByRole("button", { name: "Supprimer le morceau" }).click();
