@@ -4,7 +4,7 @@ import { midisOf } from "#/music/song/song.ts";
 import type { Song } from "#/music/song/song.ts";
 
 const COUNT_IN = 0.15;
-const AHEAD = 0.1;
+const AHEAD = 0.3;
 const STRUM = 0.012;
 const RELEASE = 0.08;
 
@@ -17,7 +17,10 @@ const BODY = [
 interface PlaySongOptions {
   /** Read before each event, so the tempo can change while the song plays. */
   readonly getTempo: () => number;
+  /** Called with the index of each event when it sounds. */
+  readonly onEvent?: (index: number) => void;
   readonly signal: AbortSignal;
+  readonly startIndex?: number;
 }
 
 /**
@@ -26,7 +29,7 @@ interface PlaySongOptions {
  */
 export const playSong = async (
   song: Song,
-  { getTempo, signal }: PlaySongOptions
+  { getTempo, onEvent, signal, startIndex = 0 }: PlaySongOptions
 ) => {
   const context = new AudioContext();
 
@@ -104,6 +107,14 @@ export const playSong = async (
       source.stop(end);
     };
 
+    const announce = async (index: number, start: number) => {
+      await waitUntil(start);
+
+      if (!signal.aborted) {
+        onEvent?.(index);
+      }
+    };
+
     const playFrom = async (index: number, planned: number): Promise<void> => {
       const event = song.events[index];
 
@@ -117,6 +128,8 @@ export const playSong = async (
       const end = start + secondsOf(event.duration, getTempo());
       const notes = midisOf(song.tuning, event);
 
+      void announce(index, start);
+
       for (const [string, midi] of notes.entries()) {
         playNote(
           midi,
@@ -129,7 +142,7 @@ export const playSong = async (
       await playFrom(index + 1, end);
     };
 
-    await playFrom(0, context.currentTime + COUNT_IN);
+    await playFrom(startIndex, context.currentTime + COUNT_IN);
   } finally {
     await context.close();
   }

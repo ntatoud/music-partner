@@ -7,6 +7,8 @@ export interface Reading {
   /** Seconds on the clock of the stream, at the end of the samples heard. */
   time: number;
   level: number;
+  /** The level of the high frequencies: it jumps when a string is struck. */
+  brightness: number;
   /** Hertz, or 0 when no pitch is clear. */
   frequency: number;
 }
@@ -25,7 +27,14 @@ export const createListener = (
   const rate = sampleRate / factor;
   const frame = new Float32Array(frameLength(rate));
   const scratch = new Float32Array(frame.length);
-  const reading: Reading = { frequency: 0, level: 0, time: 0 };
+
+  const reading: Reading = {
+    brightness: 0,
+    frequency: 0,
+    level: 0,
+    time: 0,
+  };
+
   const hopStart = frame.length - HOP;
   let heard = 0;
   let sum = 0;
@@ -34,13 +43,19 @@ export const createListener = (
 
   const finishHop = () => {
     let energy = 0;
+    let highEnergy = 0;
 
     for (let index = hopStart; index < frame.length; index += 1) {
-      energy += (frame[index] ?? 0) ** 2;
+      const sample = frame[index] ?? 0;
+
+      energy += sample ** 2;
+      highEnergy +=
+        (sample - 2 * (frame[index - 1] ?? 0) + (frame[index - 2] ?? 0)) ** 2;
     }
 
     reading.time = startedAt + heard / sampleRate;
     reading.level = Math.sqrt(energy / HOP);
+    reading.brightness = Math.sqrt(highEnergy / HOP);
     reading.frequency = detectPitch(frame, rate, scratch);
     report(reading);
     frame.copyWithin(0, HOP);

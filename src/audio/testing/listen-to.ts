@@ -5,7 +5,8 @@ import type { Reading } from "#/audio/realtime/listener.ts";
 
 const BLOCK = 128;
 
-const readingsOf = (samples: Float32Array, sampleRate: number) => {
+/** The readings the microphone would give for these samples. */
+export const readingsOf = (samples: Float32Array, sampleRate: number) => {
   const readings: Reading[] = [];
 
   const listen = createListener(sampleRate, (reading) => {

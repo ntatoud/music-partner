@@ -39,6 +39,7 @@ test("plays a song at the chosen tempo, until told to stop", async ({
     expect(gap).toBeCloseTo(60 / 208, 2);
   }
 
+  await expect(page.getByRole("radio").first()).not.toBeChecked();
   await page.getByRole("button", { name: "Arrêter" }).click();
   await expect(page.getByRole("button", { name: "Écouter" })).toBeVisible();
 });
