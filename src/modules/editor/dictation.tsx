@@ -1,8 +1,10 @@
+import { MicIcon, SquareIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "#/components/ui/button.tsx";
 import { Textarea } from "#/components/ui/textarea.tsx";
 import { topNoteBefore } from "#/modules/editor/melody.ts";
+import { useSpeech } from "#/modules/editor/use-speech.ts";
 import { eventName } from "#/modules/practice/labels.ts";
 import { readWords } from "#/music/song/read-words.ts";
 import type { Song, SongEvent } from "#/music/song/song.ts";
@@ -16,6 +18,8 @@ interface DictationProps {
 /** Notes said through the keyboard of the device, or typed. */
 export const Dictation = ({ index, onAdd, song }: DictationProps) => {
   const [text, setText] = useState("");
+
+  const { speech, start, stop } = useSpeech();
 
   const { events, unknown } = readWords(
     text,
@@ -38,6 +42,36 @@ export const Dictation = ({ index, onAdd, song }: DictationProps) => {
         ajouter une durée (« croche », « blanche pointée »), une octave (« mi 2
         ») ou un accord (« sol 7 »).
       </p>
+      {speech !== "unavailable" && (
+        <Button
+          onClick={() => {
+            if (speech === "listening") {
+              stop();
+            } else {
+              void start((said) => {
+                setText(`${text} ${said}`.trim());
+              });
+            }
+          }}
+          size="touch"
+          variant="outline"
+        >
+          {speech === "listening" ? <SquareIcon /> : <MicIcon />}
+          {speech === "listening" ? "Arrêter la dictée" : "Dicter au micro"}
+        </Button>
+      )}
+      {speech === "listening" && (
+        <p className="text-muted-foreground text-sm">
+          J’écoute. La première fois, le navigateur télécharge d’abord le
+          français.
+        </p>
+      )}
+      {speech === "refused" && (
+        <p className="text-destructive" role="alert">
+          La dictée ne marche pas ici. Autorise le micro, ou passe par celui de
+          ton clavier.
+        </p>
+      )}
       <output className="block">
         {events.map((event) => eventName(song, event)).join(" ")}
       </output>
@@ -47,7 +81,7 @@ export const Dictation = ({ index, onAdd, song }: DictationProps) => {
         </p>
       )}
       <Button
-        disabled={events.length === 0}
+        disabled={events.length === 0 || speech === "listening"}
         onClick={() => {
           onAdd(events);
           setText("");
