@@ -34,3 +34,17 @@ export const nearestMidi = (tuning: Tuning, pitch: number, before: number) => {
     (one, other) => Math.abs(one - before) - Math.abs(other - before)
   )[0];
 };
+
+/** The same note higher or lower, on the same string when it can stay there. */
+export const shifted = (
+  tuning: Tuning,
+  { duration, position }: Note,
+  semitones: number
+): Note | undefined => {
+  const { string } = position;
+  const fret = position.fret + semitones;
+
+  return fret >= 0 && fret <= LAST_FRET
+    ? { duration, kind: "note", position: { fret, string } }
+    : noteAt(tuning, midiAt(tuning, position) + semitones, duration);
+};
