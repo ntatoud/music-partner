@@ -65,3 +65,34 @@ test("changes the pitch, the length and the place of a note", async ({
   await expect(notes).toHaveText(["Fa", "Do"]);
   await expect(notes.nth(0)).toBeChecked();
 });
+
+test("adds a note of any octave and any chord", async ({ page }) => {
+  const notes = page
+    .getByRole("radiogroup", { name: "Position dans le morceau" })
+    .getByRole("radio");
+
+  const add = page.getByRole("region", { name: "Ajouter après" });
+
+  await add.getByRole("radio", { exact: true, name: "2" }).click();
+  await expect(
+    add.getByRole("button", { exact: true, name: "Ré♯" })
+  ).toBeDisabled();
+  await add.getByRole("button", { exact: true, name: "Mi" }).click();
+  await expect(page.getByText("Corde 6 · à vide")).toBeVisible();
+
+  await add.getByRole("radio", { exact: true, name: "5" }).click();
+  await add.getByRole("button", { exact: true, name: "Si" }).click();
+  await expect(page.getByText("Corde 1 · case 19")).toBeVisible();
+
+  await add.getByRole("radio", { name: "Accords" }).click();
+  await add.getByRole("radio", { name: "Mineur" }).click();
+  await add.getByRole("button", { exact: true, name: "Lam" }).click();
+  await add.getByRole("radio", { exact: true, name: "maj7" }).click();
+  await add.getByRole("button", { exact: true, name: "Do♯maj7" }).click();
+  await expect(notes).toHaveText(["Mi", "Si", "Lam", "Do♯maj7"]);
+
+  await page.getByRole("button", { name: "Un demi-ton plus bas" }).click();
+  await expect(notes.nth(3)).toHaveText("Domaj7");
+  await page.getByRole("button", { name: "Un demi-ton plus bas" }).click();
+  await expect(notes.nth(3)).toHaveText("Simaj7");
+});

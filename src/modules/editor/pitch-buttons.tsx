@@ -6,8 +6,11 @@ import {
 } from "lucide-react";
 
 import { Button } from "#/components/ui/button.tsx";
+import { shiftedChord } from "#/music/guitar/chords.ts";
+import type { Tuning } from "#/music/guitar/tuning.ts";
 import { shifted } from "#/music/song/edit.ts";
-import type { Note, Song } from "#/music/song/song.ts";
+import type { Chord, Note } from "#/music/song/song.ts";
+import { chord } from "#/music/song/write.ts";
 
 const SHIFTS = [
   { Icon: ChevronsDownIcon, label: "Une octave plus bas", semitones: -12 },
@@ -16,37 +19,55 @@ const SHIFTS = [
   { Icon: ChevronsUpIcon, label: "Une octave plus haut", semitones: 12 },
 ];
 
+const SEMITONE_SHIFTS = SHIFTS.slice(1, 3);
+
+const shiftedEvent = (
+  tuning: Tuning,
+  event: Chord | Note,
+  semitones: number
+) => {
+  if (event.kind === "note") {
+    return shifted(tuning, event, semitones);
+  }
+
+  const fingering = shiftedChord(event, semitones);
+
+  return fingering === undefined ? undefined : chord(event.duration, fingering);
+};
+
 interface PitchButtonsProps {
-  readonly note: Note;
-  readonly onNoteChange: (note: Note) => void;
-  readonly song: Song;
+  readonly event: Chord | Note;
+  readonly onEventChange: (event: Chord | Note) => void;
+  readonly tuning: Tuning;
 }
 
 export const PitchButtons = ({
-  note,
-  onNoteChange,
-  song,
+  event,
+  onEventChange,
+  tuning,
 }: PitchButtonsProps) => (
   <div className="flex gap-2">
-    {SHIFTS.map(({ Icon, label, semitones }) => {
-      const next = shifted(song.tuning, note, semitones);
+    {(event.kind === "note" ? SHIFTS : SEMITONE_SHIFTS).map(
+      ({ Icon, label, semitones }) => {
+        const next = shiftedEvent(tuning, event, semitones);
 
-      return (
-        <Button
-          aria-label={label}
-          disabled={next === undefined}
-          key={semitones}
-          onClick={() => {
-            if (next !== undefined) {
-              onNoteChange(next);
-            }
-          }}
-          size="touch-icon"
-          variant="outline"
-        >
-          <Icon />
-        </Button>
-      );
-    })}
+        return (
+          <Button
+            aria-label={label}
+            disabled={next === undefined}
+            key={semitones}
+            onClick={() => {
+              if (next !== undefined) {
+                onEventChange(next);
+              }
+            }}
+            size="touch-icon"
+            variant="outline"
+          >
+            <Icon />
+          </Button>
+        );
+      }
+    )}
   </div>
 );

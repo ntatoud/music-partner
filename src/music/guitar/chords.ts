@@ -159,6 +159,25 @@ export const chordOf = (root: Root, quality: Quality): Fingering => {
   };
 };
 
+/** The same kind of chord on a higher or lower root. */
+export const shiftedChord = (
+  { name }: Fingering,
+  semitones: number
+): Fingering | undefined => {
+  // WARNING: "C" also starts "C#", which comes after it in the list.
+  const root = ROOTS.findLast((each) => name.startsWith(each));
+  const quality = QUALITIES.find((each) => `${root}${each}` === name);
+
+  const next =
+    root === undefined
+      ? undefined
+      : ROOTS.at((ROOTS.indexOf(root) + semitones) % ROOTS.length);
+
+  return next === undefined || quality === undefined
+    ? undefined
+    : chordOf(next, quality);
+};
+
 export const C_MAJOR = chordOf("C", "");
 export const G_MAJOR = chordOf("G", "");
 export const A_MINOR = chordOf("A", "m");

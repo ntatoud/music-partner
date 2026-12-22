@@ -27,3 +27,7 @@ export const noteName = (midi: number) => NAMES[midi % SEMITONES] ?? "";
 
 /** The octave in scientific notation: the low E string of a guitar is 2. */
 export const octave = (midi: number) => Math.floor(midi / SEMITONES) - 1;
+
+/** The other way round: `pitch` counts semitones from C. */
+export const midiOf = (pitch: number, number: number) =>
+  (number + 1) * SEMITONES + pitch;
