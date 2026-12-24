@@ -39,7 +39,7 @@ const AlertDialogTitle = ({
   ...props
 }: ComponentProps<typeof AlertDialogTitlePrimitive>) => (
   <AlertDialogTitlePrimitive
-    className={cn("text-lg font-semibold", className)}
+    className={cn("text-xl font-semibold", className)}
     {...props}
   />
 );

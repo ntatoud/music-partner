@@ -30,6 +30,7 @@ export const Dictation = ({ index, onAdd, song }: DictationProps) => {
   return (
     <div className="grid gap-3">
       <Textarea
+        aria-invalid={unknown.length > 0}
         aria-label="Notes à ajouter"
         autoCapitalize="none"
         lang="fr"
@@ -88,7 +89,7 @@ export const Dictation = ({ index, onAdd, song }: DictationProps) => {
           onAdd(events);
           setText("");
         }}
-        size="touch"
+        variant="outline"
       >
         Ajouter au morceau
       </Button>

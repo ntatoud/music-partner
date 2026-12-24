@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { Button } from "#/components/ui/button.tsx";
+import { Button, buttonVariants } from "#/components/ui/button.tsx";
 import { Input } from "#/components/ui/input.tsx";
 import { AddPanel } from "#/modules/editor/add-panel.tsx";
 import { DeleteSongButton } from "#/modules/editor/delete-song-button.tsx";
@@ -186,11 +186,11 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
         </Button>
         <Link
           aria-label="Jouer ce morceau"
-          className="bg-primary text-primary-foreground flex h-12 items-center gap-2 rounded-lg px-4 font-medium"
+          className={buttonVariants()}
           params={{ songId: song.id }}
           to="/songs/$songId"
         >
-          <PlayIcon aria-hidden className="size-5" />
+          <PlayIcon aria-hidden />
           Jouer
         </Link>
       </div>

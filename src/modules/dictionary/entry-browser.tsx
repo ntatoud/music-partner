@@ -2,10 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { playSong } from "#/audio/play-song.ts";
 import { Button } from "#/components/ui/button.tsx";
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "#/components/ui/segmented-control.tsx";
+import { Choice } from "#/components/ui/choice.tsx";
 import type { Entry, EntryFamily } from "#/modules/dictionary/entries.ts";
 import { GuitarView } from "#/modules/guitar/guitar-view.tsx";
 import { positionText } from "#/modules/guitar/labels.ts";
@@ -110,27 +107,19 @@ export const EntryBrowser = ({ families, range }: EntryBrowserProps) => {
       </section>
       <div className="grid min-h-0 min-w-0 flex-1 content-start gap-6 overflow-y-auto overscroll-contain p-4">
         {families.length > 1 && (
-          <SegmentedControl
-            aria-label="Famille"
-            className="-m-0.5 flex-wrap"
+          <Choice
+            label="Famille"
             onValueChange={setFamilyTitle}
-            value={family?.title ?? null}
-          >
-            {families.map(({ title }) => (
-              <SegmentedControlItem
-                className="m-0.5"
-                key={title}
-                value={title}
-                variant="tab"
-              >
-                {title}
-              </SegmentedControlItem>
-            ))}
-          </SegmentedControl>
+            options={families.map(({ title }) => ({
+              name: title,
+              value: title,
+            }))}
+            value={family?.title ?? ""}
+          />
         )}
         {family?.groups.map(({ entries, title }) => (
           <section className="grid gap-2" key={title}>
-            <h2 className="font-semibold">{title}</h2>
+            <h2 className="text-xl font-semibold">{title}</h2>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 xl:grid-cols-12">
               {entries.map((entry) => (
                 <li key={entry.name}>
@@ -141,8 +130,9 @@ export const EntryBrowser = ({ families, range }: EntryBrowserProps) => {
                     onClick={() => {
                       choose(entry);
                     }}
+                    corners={entry.event.kind === "note" ? "pill" : "block"}
                     size="touch"
-                    variant={chosen?.entry === entry ? "default" : "secondary"}
+                    variant="outline"
                   >
                     {entry.name}
                   </Button>

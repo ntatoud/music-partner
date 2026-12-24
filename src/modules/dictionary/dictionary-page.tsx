@@ -1,10 +1,7 @@
 import { useHydrated } from "@tanstack/react-router";
 import { useState } from "react";
 
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "#/components/ui/segmented-control.tsx";
+import { Choice } from "#/components/ui/choice.tsx";
 import { CHORDS, NOTES } from "#/modules/dictionary/entries.ts";
 import { EntryBrowser } from "#/modules/dictionary/entry-browser.tsx";
 import { LAST_FRET } from "#/music/guitar/tuning.ts";
@@ -36,22 +33,19 @@ export const DictionaryPage = () => {
   return (
     <main className="flex min-h-0 flex-1 flex-col" data-fills-screen>
       <header className="short:min-h-14 short:py-1 flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-x-4 px-4 py-2">
-        <h1 className="text-xl font-semibold">Dictionnaire</h1>
-        <SegmentedControl
-          aria-label="Contenu du dictionnaire"
+        <h1 className="text-2xl font-semibold">Dictionnaire</h1>
+        <Choice
           disabled={!hydrated}
+          label="Contenu du dictionnaire"
           onValueChange={(value) => {
             setKind(value === "chords" ? "chords" : "notes");
           }}
+          options={[
+            { name: "Notes", value: "notes" },
+            { name: "Accords", value: "chords" },
+          ]}
           value={kind}
-        >
-          <SegmentedControlItem value="notes" variant="tab">
-            Notes
-          </SegmentedControlItem>
-          <SegmentedControlItem className="ml-1" value="chords" variant="tab">
-            Accords
-          </SegmentedControlItem>
-        </SegmentedControl>
+        />
       </header>
       <EntryBrowser key={kind} {...KINDS[kind]} />
     </main>

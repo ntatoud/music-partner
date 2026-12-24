@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Choice } from "#/modules/editor/choice.tsx";
+import { Choice } from "#/components/ui/choice.tsx";
 import { Dictation } from "#/modules/editor/dictation.tsx";
 import { FileImport } from "#/modules/editor/file-import.tsx";
 import { NotePalette } from "#/modules/editor/note-palette.tsx";
@@ -35,7 +35,7 @@ export const AddPanel = ({ index, onAdd, recorder, song }: AddPanelProps) => {
   return (
     <section aria-labelledby="add-title" className="grid gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="font-semibold" id="add-title">
+        <h2 className="text-xl font-semibold" id="add-title">
           Ajouter des notes
         </h2>
         <Choice

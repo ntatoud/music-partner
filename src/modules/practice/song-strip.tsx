@@ -10,7 +10,7 @@ import { eventName } from "#/modules/practice/labels.ts";
 import { QUARTER } from "#/music/song/duration.ts";
 import type { Song } from "#/music/song/song.ts";
 
-const VARIANTS = { chord: "card", note: "pill", rest: "ghost" } as const;
+const VARIANTS = { chord: "block", note: "pill", rest: "plain" } as const;
 const QUARTER_WIDTH = 4.75;
 
 const widthOf = (duration: number) =>
@@ -64,12 +64,13 @@ export const SongStrip = ({
           onIndexChange(Number(value));
         }}
         value={String(index)}
+        variant="apart"
       >
         {song.events.map((event, at) => (
           <SegmentedControlItem
             className={cn(
               "w-(--event-width)",
-              at > 0 && (measures[at] === measures[at - 1] ? "ml-1" : "ml-5")
+              at > 0 && (measures[at] === measures[at - 1] ? "ml-2" : "ml-6")
             )}
             data-index={at}
             // oxlint-disable-next-line react/no-array-index-key -- an event has no other identity, and its box keeps no state

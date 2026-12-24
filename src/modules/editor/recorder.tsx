@@ -51,8 +51,7 @@ export const Recorder = ({ onAdd, recorder, song }: RecorderProps) => {
             void start();
           }
         }}
-        size="touch-lg"
-        variant={recording ? "outline" : "default"}
+        variant="outline"
       >
         {recording ? <SquareIcon /> : <MicIcon />}
         {recording ? "Terminer" : "Enregistrer"}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "#/components/ui/button.tsx";
-import { Choice } from "#/modules/editor/choice.tsx";
+import { Choice } from "#/components/ui/choice.tsx";
 import { topNoteBefore } from "#/modules/editor/melody.ts";
 import { chordName } from "#/modules/guitar/labels.ts";
 import { chordOf, QUALITIES, ROOTS } from "#/music/guitar/chords.ts";
@@ -102,8 +102,9 @@ export const NotePalette = ({ index, kind, onAdd, song }: NotePaletteProps) => {
                 onAdd(event);
               }
             }}
+            corners={kind === "notes" ? "pill" : "block"}
             size="touch"
-            variant="secondary"
+            variant="outline"
           >
             {name}
           </Button>
