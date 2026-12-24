@@ -1,6 +1,52 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+
 import { expect, test } from "@playwright/test";
 
 const RECORDING = "Mi La Ré Sol Si Mi Sol♯ Do♯ La Ré ";
+
+const HEADER_BYTES = 44;
+const FILE_SIZE_AT = 4;
+const SOUND_SIZE_AT = 40;
+const SILENCE = new Uint8Array(44_100);
+
+const recordingAfterSilence = async () => {
+  const recording = await readFile("test/recordings/guitar-notes.wav");
+  const header = recording.subarray(0, HEADER_BYTES);
+
+  for (const at of [FILE_SIZE_AT, SOUND_SIZE_AT]) {
+    header.writeUInt32LE(header.readUInt32LE(at) + SILENCE.length, at);
+  }
+
+  return [header, SILENCE, recording.subarray(HEADER_BYTES)];
+};
+
+test.use({
+  // WARNING: the fake microphone plays before the app listens. Without a silence first, a slow start misses the first strike and finds another tempo.
+  launchOptions: async (
+    { browserName, launchOptions },
+    provide,
+    { project, workerIndex }
+  ) => {
+    if (browserName !== "chromium") {
+      await provide(launchOptions);
+
+      return;
+    }
+
+    const file = path.resolve(project.outputDir, `guitar-${workerIndex}.wav`);
+
+    await mkdir(project.outputDir, { recursive: true });
+    await writeFile(file, await recordingAfterSilence());
+    await provide({
+      ...launchOptions,
+      args: [
+        ...(launchOptions.args ?? []),
+        `--use-file-for-fake-audio-capture=${file}`,
+      ],
+    });
+  },
+});
 
 test("writes down what is played on the guitar", async ({
   browserName,
