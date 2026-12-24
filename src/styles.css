@@ -2,6 +2,54 @@
 
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+}
+
+/* Until the font arrives, a font of the device takes the same room, so that no line moves. */
+@font-face {
+  font-family: "Fallback Arial";
+  font-weight: 400 500;
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 100%;
+  ascent-override: 98.4%;
+  descent-override: 31.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fallback Arial";
+  font-weight: 600 700;
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  size-adjust: 98.1%;
+  ascent-override: 100.3%;
+  descent-override: 32.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fallback Roboto";
+  font-weight: 400 500;
+  src: local("Roboto");
+  size-adjust: 101.2%;
+  ascent-override: 97.2%;
+  descent-override: 31.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fallback Roboto";
+  font-weight: 600 700;
+  src: local("Roboto Bold");
+  size-adjust: 104.1%;
+  ascent-override: 94.5%;
+  descent-override: 30.4%;
+  line-gap-override: 0%;
+}
+
 @custom-variant data-horizontal {
   &:where([data-orientation="horizontal"]) {
     @slot;
@@ -45,7 +93,15 @@
 }
 
 @theme inline {
+  --font-sans:
+    "Atkinson Hyperlegible Next", "Fallback Arial", "Fallback Roboto",
+    system-ui, sans-serif;
+  --text-stage-sm: var(--stage-sm);
+  --text-stage-md: var(--stage-md);
+  --text-stage-lg: var(--stage-lg);
+  --color-play: var(--play);
   --color-success: var(--success);
+  --color-wrong: var(--wrong);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -86,15 +142,41 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.52 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.53 0.22 27.3);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.55 0 0);
   --radius: 0.625rem;
-  --success: oklch(0.5 0.14 150);
+
+  /* Under a white sign on the neck, the same in both themes. Three.js reads --play-fill, and knows no oklch. */
+  --play-fill: #1f45ff;
+  --success-fill: oklch(0.5 0.14 150);
+  --next-fill: oklch(0 0 0 / 55%);
+  --unplayed-fill: oklch(0.32 0 0);
+
+  /* Each has one meaning: play this now, right, wrong note. */
+  --play: var(--play-fill);
+  --success: var(--success-fill);
+  --wrong: var(--destructive);
+
+  /*
+   * Read from one metre: 16 minutes of arc at the least, 22 to be at ease, and
+   * the note to play. A phone packs more pixels in a centimetre, so it needs more.
+   */
+  --stage-sm: 2.625rem;
+  --stage-md: 3.625rem;
+  --stage-lg: 4.5rem;
+}
+
+@media (min-width: 37.5rem) and (min-height: 30rem) {
+  :root {
+    --stage-sm: 2.375rem;
+    --stage-md: 3.25rem;
+    --stage-lg: 6rem;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -116,14 +198,19 @@
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    --ring: oklch(0.65 0 0);
+    --play: oklch(0.65 0.18 255);
     --success: oklch(0.8 0.19 150);
   }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
   }
 
   body {

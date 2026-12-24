@@ -36,7 +36,7 @@ const Slider = <Value extends number | number[]>({
         {Array.from(thumbs.keys(), (index) => (
           <SliderThumb
             aria-label={label}
-            className="border-ring ring-ring/50 relative block size-3 shrink-0 rounded-full border bg-white transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 active:ring-3 disabled:pointer-events-none disabled:opacity-50 has-focus-visible:ring-3"
+            className="border-ring outline-ring relative block size-3 shrink-0 rounded-full border bg-white select-none after:absolute after:-inset-2 disabled:pointer-events-none disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
             index={index}
             key={index}
           />
