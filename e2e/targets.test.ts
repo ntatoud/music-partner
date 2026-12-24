@@ -5,7 +5,7 @@ const FINGER = 48;
 
 const tooSmall = async (page: Page) =>
   await page
-    .locator("a[href]:visible, button:visible, textarea:visible")
+    .locator("a[href]:visible, button:visible, [role=radio]:visible")
     .or(page.getByRole("textbox"))
     .evaluateAll(
       (controls, least) =>
@@ -21,7 +21,9 @@ const tooSmall = async (page: Page) =>
 
 test.use({ viewport: { height: 660, width: 393 } });
 
-test("gives every control the room of a finger", async ({ page }) => {
+test("gives every control of a new song the room of a finger", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Nouveau morceau" }).click();
   await page.getByRole("link", { name: "Jouer ce morceau" }).click();
@@ -45,13 +47,29 @@ test("gives every control the room of a finger", async ({ page }) => {
   await expect(page.getByRole("alertdialog")).toBeVisible();
   expect(await tooSmall(page)).toEqual([]);
 
-  for (const path of ["/", "/dictionary", "/tuner", "/songs/quatre-accords"]) {
-    // oxlint-disable-next-line no-await-in-loop -- one page shows one address at a time
-    await page.goto(path);
-    // oxlint-disable-next-line no-await-in-loop -- one page shows one address at a time
-    expect(await tooSmall(page)).toEqual([]);
-  }
+  await page.getByRole("button", { exact: true, name: "Annuler" }).click();
+  await page.getByRole("link", { name: "Morceaux" }).click();
+  await expect(
+    page.getByRole("link", { name: "Modifier Sans titre" })
+  ).toBeVisible();
+  expect(await tooSmall(page)).toEqual([]);
 });
+
+for (const { path, ready } of [
+  { path: "/dictionary", ready: "Mi4" },
+  { path: "/songs/quatre-accords", ready: "Écouter" },
+  { path: "/tuner", ready: "Écouter" },
+]) {
+  test(`gives every control of ${path} the room of a finger`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await expect(
+      page.getByRole("button", { exact: true, name: ready })
+    ).toBeEnabled();
+    expect(await tooSmall(page)).toEqual([]);
+  });
+}
 
 test("moves the tempo from beside the thin line of the slider", async ({
   page,
