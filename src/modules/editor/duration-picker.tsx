@@ -1,5 +1,8 @@
-import { Button } from "#/components/ui/button.tsx";
+import { useId } from "react";
+
 import { Choice } from "#/components/ui/choice.tsx";
+import { Switch } from "#/components/ui/switch.tsx";
+import { NoteSign } from "#/modules/editor/note-sign.tsx";
 import {
   dotted,
   EIGHTH,
@@ -10,55 +13,78 @@ import {
 } from "#/music/song/duration.ts";
 
 const PLAIN = [
-  { name: "Double", plain: SIXTEENTH },
-  { name: "Croche", plain: EIGHTH },
-  { name: "Noire", plain: QUARTER },
-  { name: "Blanche", plain: HALF },
-  { name: "Ronde", plain: WHOLE },
-];
+  { look: { flags: 2 }, name: "Double croche", plain: SIXTEENTH },
+  { look: { flags: 1 }, name: "Croche", plain: EIGHTH },
+  { look: {}, name: "Noire", plain: QUARTER },
+  { look: { filled: false }, name: "Blanche", plain: HALF },
+  { look: { filled: false, stem: false }, name: "Ronde", plain: WHOLE },
+] as const;
 
-const DURATIONS = PLAIN.map(({ name, plain }) => ({
-  name,
-  value: String(plain),
-}));
-
-interface DurationPickerProps {
+interface DurationProps {
   readonly duration: number;
   readonly onDurationChange: (duration: number) => void;
 }
 
+const undottedOf = (duration: number) =>
+  PLAIN.find(({ plain }) => dotted(plain) === duration)?.plain;
+
+/** The five durations as they are written, with the name of the chosen one. */
 export const DurationPicker = ({
   duration,
   onDurationChange,
-}: DurationPickerProps) => {
-  const undotted = PLAIN.find(({ plain }) => dotted(plain) === duration)?.plain;
+}: DurationProps) => {
+  const undotted = undottedOf(duration);
+  const isDotted = undotted !== undefined;
+  const now = PLAIN.find(({ plain }) => plain === (undotted ?? duration));
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="grid gap-1">
+      <p aria-hidden className="text-muted-foreground text-sm">
+        Durée
+        {now !== undefined && (
+          <>
+            &nbsp;:{" "}
+            <span className="text-foreground">
+              {now.name.toLowerCase()}
+              {isDotted && " pointée"}
+            </span>
+          </>
+        )}
+      </p>
       <Choice
         label="Durée"
         onValueChange={(value) => {
-          onDurationChange(
-            undotted === undefined ? Number(value) : dotted(Number(value))
-          );
+          onDurationChange(isDotted ? dotted(Number(value)) : Number(value));
         }}
-        options={DURATIONS}
-        value={String(undotted ?? duration)}
+        options={PLAIN.map(({ look, name, plain }) => ({
+          name,
+          sign: <NoteSign dotted={isDotted} {...look} />,
+          value: String(plain),
+        }))}
+        value={String(now?.plain)}
       />
-      <Button
-        aria-pressed={undotted !== undefined}
+    </div>
+  );
+};
+
+export const DottedSwitch = ({ duration, onDurationChange }: DurationProps) => {
+  const id = useId();
+  const undotted = undottedOf(duration);
+
+  return (
+    <div className="flex items-center gap-3">
+      <label htmlFor={id}>Pointée</label>
+      <Switch
+        checked={undotted !== undefined}
         disabled={
           undotted === undefined &&
           !PLAIN.some(({ plain }) => plain === duration)
         }
-        onClick={() => {
+        onCheckedChange={() => {
           onDurationChange(undotted ?? dotted(duration));
         }}
-        size="touch"
-        variant="outline"
-      >
-        Pointée
-      </Button>
+        id={id}
+      />
     </div>
   );
 };

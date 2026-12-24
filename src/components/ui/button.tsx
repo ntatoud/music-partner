@@ -11,7 +11,9 @@ const variants = cva(
     variants: {
       corners: { block: "rounded-lg", pill: "rounded-full" },
       size: {
+        row: "h-13 w-full justify-start gap-3 rounded-none px-1",
         touch: "h-12 px-4",
+        "touch-cell": "h-12 min-w-0 flex-col gap-0 px-0 leading-none",
         "touch-icon": "size-12",
         "touch-lg": "h-16 px-4 text-lg font-semibold [&_svg]:size-6",
         "touch-share":

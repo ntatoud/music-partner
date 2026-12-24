@@ -35,7 +35,7 @@ export const Recorder = ({ onAdd, recorder, song }: RecorderProps) => {
   };
 
   return (
-    <div className="grid gap-3">
+    <div className="col-span-2 grid gap-3">
       <p className="text-muted-foreground text-sm">
         {song.events.length === 0
           ? "Joue une note à la fois, à ton rythme\u00A0: le tempo est trouvé tout seul."

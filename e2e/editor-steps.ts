@@ -14,6 +14,12 @@ export const openPanel = async (
 
 type Way = "Accords" | "Dicter" | "Fichier" | "Guitare" | "Notes";
 
+/** From the list of ways, which a new device shows first. */
 export const chooseWay = async (page: Page, way: Way) => {
-  await page.getByRole("radio", { exact: true, name: way }).click();
+  await page.getByRole("button", { name: new RegExp(`^${way}`, "u") }).click();
+};
+
+export const changeWay = async (page: Page, way: Way) => {
+  await page.getByRole("button", { name: /^Changer de façon/u }).click();
+  await chooseWay(page, way);
 };

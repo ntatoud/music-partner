@@ -1,7 +1,13 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+import { changeWay, chooseWay, newSong, openPanel } from "./editor-steps.ts";
+
+declare global {
+  interface Window {
+    scrolled: string[];
+  }
+}
 
 const PHONE = { height: 660, width: 393 };
 const PHONE_ON_ITS_SIDE = { height: 393, width: 852 };
@@ -14,6 +20,57 @@ const notesOf = (page: Page) =>
   page
     .getByRole("radiogroup", { name: "Position dans le morceau" })
     .getByRole("radio");
+
+const watchScrolling = async (page: Page) => {
+  await page.addInitScript(() => {
+    window.scrolled = [];
+    addEventListener(
+      "scroll",
+      ({ target }) => {
+        const box =
+          target instanceof Element ? target : document.documentElement;
+
+        if (box.scrollTop > 0) {
+          window.scrolled.push(box.outerHTML.slice(0, 80));
+        }
+      },
+      { capture: true }
+    );
+  });
+};
+
+test("writes five notes, changes a duration and undoes it without scrolling on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  await watchScrolling(page);
+  await newSong(page);
+  await chooseWay(page, "Notes");
+
+  for (const name of ["Do", "Ré♯", "Mi", "Sol", "Si"]) {
+    // oxlint-disable-next-line no-await-in-loop -- one finger adds one note after the other
+    await button(page, name).click();
+  }
+
+  await expect(notesOf(page)).toHaveText(["Do", "Ré♯", "Mi", "Sol", "Si"]);
+
+  await openPanel(page, "Modifier");
+
+  const quarter = page.getByRole("radio", { exact: true, name: "Noire" });
+  const half = page.getByRole("radio", { exact: true, name: "Blanche" });
+
+  await half.click();
+  await expect(half).toBeChecked();
+  await button(page, "Annuler la modification").click();
+  await expect(quarter).toBeChecked();
+
+  expect(
+    await page.evaluate(() => ({
+      hidden: document.documentElement.scrollHeight - innerHeight,
+      scrolled: window.scrolled,
+    }))
+  ).toEqual({ hidden: 0, scrolled: [] });
+});
 
 for (const viewport of [PHONE, PHONE_ON_ITS_SIDE, LAPTOP]) {
   test(`keeps the bar still and one red bin at most at ${viewport.width}x${viewport.height}`, async ({
@@ -89,6 +146,19 @@ test("keeps the words typed while another panel is open", async ({ page }) => {
   await expect(words).toBeHidden();
   await openPanel(page, "Ajouter");
   await expect(words).toHaveValue("do ré");
+});
+
+test("opens on the last way to add, kept on the device", async ({ page }) => {
+  const words = page.getByRole("textbox", { name: "Notes à ajouter" });
+
+  await newSong(page);
+  await chooseWay(page, "Dicter");
+  await expect(words).toBeVisible();
+  await page.reload();
+  await expect(words).toBeVisible();
+
+  await changeWay(page, "Accords");
+  await expect(button(page, "Do")).toBeVisible();
 });
 
 const isUncovered = (control: Element) => {

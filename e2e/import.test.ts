@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+import { changeWay, chooseWay, newSong, openPanel } from "./editor-steps.ts";
 
 const ascii = (text: string) => [...new TextEncoder().encode(text)];
 
@@ -146,10 +146,10 @@ test("keeps the changes made while a recording is read", async ({ page }) => {
     };
   });
   await page.reload();
-  await chooseWay(page, "Notes");
+  await changeWay(page, "Notes");
   await page.getByRole("button", { exact: true, name: "Fa" }).click();
   await page.getByRole("button", { exact: true, name: "Sol" }).click();
-  await chooseWay(page, "Fichier");
+  await changeWay(page, "Fichier");
   await page
     .locator("input[type=file]")
     .setInputFiles("test/recordings/guitar-notes.wav");
@@ -181,10 +181,10 @@ test("keeps the changes made while a MIDI file is read", async ({ page }) => {
     });
   });
   await page.reload();
-  await chooseWay(page, "Notes");
+  await changeWay(page, "Notes");
   await page.getByRole("button", { exact: true, name: "Fa" }).click();
   await page.getByRole("button", { exact: true, name: "Sol" }).click();
-  await chooseWay(page, "Fichier");
+  await changeWay(page, "Fichier");
   await choose(page, midiFile(BASS));
   await expect(page.getByText("Lecture du fichier…")).toBeVisible();
   await openPanel(page, "Modifier");

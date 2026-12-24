@@ -28,7 +28,7 @@ export const Dictation = ({ index, onAdd, song }: DictationProps) => {
   );
 
   return (
-    <div className="grid gap-3">
+    <div className="col-span-2 grid gap-3">
       <Textarea
         aria-invalid={unknown.length > 0}
         aria-label="Notes à ajouter"

@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import type { ReactNode } from "react";
 
 import {
   SegmentedControl,
@@ -15,6 +16,8 @@ interface ChoiceProps {
   readonly onValueChange: (value: string) => void;
   readonly options: readonly {
     readonly name: string;
+    /** Shown in place of the name, which screen readers still say. */
+    readonly sign?: ReactNode;
     readonly value: string;
   }[];
   readonly value: string;
@@ -28,7 +31,9 @@ export const Choice = ({
   options,
   value,
 }: ChoiceProps) => {
-  const letters = options.map(({ name }) => name).join("").length;
+  const letters = options
+    .map(({ name, sign }) => (sign === undefined ? name : ""))
+    .join("").length;
 
   const list =
     options.length > MOST_SIDE_BY_SIDE || letters > MOST_LETTERS_ON_A_LINE;
@@ -53,12 +58,13 @@ export const Choice = ({
     >
       {options.map((option) => (
         <SegmentedControlItem
+          aria-label={option.sign === undefined ? undefined : option.name}
           className={cn(list && "px-4", tight && "text-sm @sm:text-base")}
           key={option.value}
           value={option.value}
           variant={list ? "block" : "segment"}
         >
-          {option.name}
+          {option.sign ?? option.name}
         </SegmentedControlItem>
       ))}
     </SegmentedControl>

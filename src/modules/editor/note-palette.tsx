@@ -56,45 +56,56 @@ export const NotePalette = ({ index, kind, onAdd, song }: NotePaletteProps) => {
       ? PITCHES.map((pitch) => ({
           event: noteOf(pitch),
           name: noteName(pitch),
+          type: "",
         }))
-      : ROOTS.map((root) => {
-          const fingering = chordOf(root, quality);
-
-          return {
-            event: chord(duration, fingering),
-            name: chordName(fingering.name),
-          };
-        });
+      : ROOTS.map((root) => ({
+          event: chord(duration, chordOf(root, quality)),
+          name: chordName(root),
+          type: quality,
+        }));
 
   return (
     <>
-      {kind === "notes" ? (
-        <Choice
-          label="Octave"
-          onValueChange={setOctave}
-          options={[
-            { name: "Octave proche", value: NEAREST },
-            ...OCTAVES.map((each) => ({
-              name: String(each),
-              value: String(each),
-            })),
-          ]}
-          value={octave}
-        />
-      ) : (
-        <Choice
-          label="Type d’accord"
-          onValueChange={setQualityName}
-          options={QUALITIES.map((each) => ({
-            name: QUALITY_NAMES[each],
-            value: each,
-          }))}
-          value={quality}
-        />
-      )}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
-        {choices.map(({ event, name }) => (
+      <Button
+        className="col-start-2 row-start-1 justify-self-end"
+        onClick={() => {
+          onAdd(rest(duration));
+        }}
+        variant="outline"
+      >
+        Silence
+      </Button>
+      <div className="col-span-2">
+        {kind === "notes" ? (
+          <Choice
+            label="Octave"
+            onValueChange={setOctave}
+            options={[
+              { name: "Octave proche", value: NEAREST },
+              ...OCTAVES.map((each) => ({
+                name: String(each),
+                value: String(each),
+              })),
+            ]}
+            value={octave}
+          />
+        ) : (
+          <Choice
+            label="Type d’accord"
+            onValueChange={setQualityName}
+            options={QUALITIES.map((each) => ({
+              name: QUALITY_NAMES[each],
+              value: each,
+            }))}
+            value={quality}
+          />
+        )}
+      </div>
+      <div className="col-span-2 grid grid-cols-6 gap-2">
+        {choices.map(({ event, name, type }) => (
           <Button
+            aria-label={`${name}${type}`}
+            corners={kind === "notes" ? "pill" : "block"}
             disabled={event === undefined}
             key={name}
             onClick={() => {
@@ -102,23 +113,15 @@ export const NotePalette = ({ index, kind, onAdd, song }: NotePaletteProps) => {
                 onAdd(event);
               }
             }}
-            corners={kind === "notes" ? "pill" : "block"}
-            size="touch"
+            size="touch-cell"
             variant="outline"
           >
             {name}
+            {type !== "" && (
+              <span className="text-sm leading-none">{type}</span>
+            )}
           </Button>
         ))}
-        <Button
-          className="col-span-2"
-          onClick={() => {
-            onAdd(rest(duration));
-          }}
-          size="touch"
-          variant="outline"
-        >
-          Silence
-        </Button>
       </div>
     </>
   );

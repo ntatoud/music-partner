@@ -126,7 +126,7 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
   };
 
   return (
-    <div className="grid gap-3">
+    <div className="col-span-2 grid gap-3">
       <p className="text-muted-foreground text-sm">
         Choisis un fichier MIDI, ou l’enregistrement d’une guitare seule qui
         joue une note à la fois. Il reste sur ton appareil. Dans un fichier
