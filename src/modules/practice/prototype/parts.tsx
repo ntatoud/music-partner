@@ -111,7 +111,10 @@ export const WhereTo = ({
         <span className="whitespace-nowrap" key={part}>
           {part}
           {isInline && at < parts.length - 1 && (
-            <span className="text-muted-foreground"> · </span>
+            <span className="text-muted-foreground roomy:hidden side:roomy:inline">
+              {" "}
+              ·{" "}
+            </span>
           )}
         </span>
       ))}

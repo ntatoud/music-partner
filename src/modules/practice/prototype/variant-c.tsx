@@ -119,7 +119,7 @@ const Drawing = ({ marks, range: { from, to } }: DrawingProps) => {
 
   return (
     <div
-      className="roomy:pl-24 absolute inset-0 overflow-hidden pl-15"
+      className="roomy:pl-24 roomy:pr-8 absolute inset-0 overflow-hidden pr-5 pl-15"
       data-testid="drawing"
     >
       <svg
@@ -144,7 +144,7 @@ const Drawing = ({ marks, range: { from, to } }: DrawingProps) => {
           width="100"
           x="-100"
         />
-        <rect fill="url(#neck-wood)" height="100%" width="100%" />
+        <rect fill="url(#neck-wood)" height="100%" width="115%" />
         {frets.map((fret) => (
           <svg className="overflow-visible" key={fret} x={xOf(fret)} y="50%">
             {INLAYS.has(fret) && (
@@ -170,9 +170,9 @@ const Drawing = ({ marks, range: { from, to } }: DrawingProps) => {
             stroke={string > 3 ? "var(--bronze)" : "var(--string)"}
             strokeWidth={1.5 + string * 0.7}
             x1="-100"
-            x2="100%"
+            x2="115%"
             y1={yOf(string, 0)}
-            y2={yOf(string, 1)}
+            y2={yOf(string, 1.15)}
           />
         ))}
         {playing.map(({ fret, string }) => {
@@ -184,9 +184,9 @@ const Drawing = ({ marks, range: { from, to } }: DrawingProps) => {
               stroke={color}
               strokeWidth={layer === 0 ? 11 : 7}
               x1={`${start * 100}%`}
-              x2="100%"
+              x2="115%"
               y1={yOf(string, start)}
-              y2={yOf(string, 1)}
+              y2={yOf(string, 1.15)}
             />
           ));
         })}
@@ -371,13 +371,18 @@ export const VariantC = ({
           </div>
         )}
       </div>
-      <div className="roomy:h-30 side:h-24 side:grid-cols-[minmax(0,1fr)_7rem] roomy:grid-cols-[minmax(0,1fr)_17rem_11rem] side:roomy:grid-cols-[minmax(0,1fr)_9rem] grid h-19 grid-cols-[minmax(0,1fr)_6rem_6.5rem] items-center gap-3 [grid-area:now]">
+      <div className="roomy:h-30 side:h-27 side:roomy:h-40 side:content-start side:gap-y-1 side:grid-cols-[minmax(0,1fr)_7rem] roomy:grid-cols-[minmax(0,1fr)_17rem_11rem] side:roomy:grid-cols-[minmax(0,1fr)_9rem] grid h-19 grid-cols-[minmax(0,1fr)_6.25rem_5.75rem] items-center gap-2 [grid-area:now]">
         <NoteName {...parts} />
         <WhereTo
-          className="roomy:text-stage-sm side:hidden roomy:grid side:roomy:hidden grid self-start pt-0.5 text-xl leading-none"
+          className="roomy:text-stage-sm side:hidden roomy:grid side:roomy:hidden grid self-start pt-0.5 text-lg leading-none"
           {...parts}
         />
         <NextName {...parts} />
+        <WhereTo
+          className="side:flex side:roomy:text-3xl col-span-2 hidden gap-x-2 text-2xl leading-none"
+          isInline
+          {...parts}
+        />
       </div>
       <Verdict
         className="side:h-full roomy:h-20 side:roomy:h-full h-12 [grid-area:verdict]"

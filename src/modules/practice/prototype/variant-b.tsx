@@ -45,24 +45,25 @@ interface ChartProps {
   readonly marks: Marks;
 }
 
-const Beyond = ({
-  from,
-  position,
-}: {
+interface BeyondProps {
+  readonly fret: number;
   readonly from: number;
-  readonly position: Position;
-}) => {
-  const higher = position.fret > from;
+  readonly playing: readonly Position[];
+}
+
+const Beyond = ({ fret, from, playing }: BeyondProps) => {
+  const isHigher = fret > from;
+  const isPlayedOnRight = playing.every(({ string }) => string < 4);
 
   return (
     <span
       className={cn(
-        "absolute left-(--left) z-20 -translate-x-2/3 rounded-full border-3 border-dashed border-white bg-(--unplayed-fill) px-3 text-(length:--stage-sm) leading-none font-bold whitespace-nowrap text-white",
-        higher ? "bottom-1" : "top-1"
+        "bg-background text-foreground border-foreground absolute z-20 rounded-full border-3 border-dashed px-3 pb-1 text-(length:--stage-sm) leading-none font-bold whitespace-nowrap",
+        isHigher ? "bottom-1" : "top-3",
+        isPlayedOnRight ? "left-2" : "right-2"
       )}
-      style={{ "--left": leftOf(position.string) }}
     >
-      {position.fret} {higher ? "↓" : "↑"}
+      case {fret} {isHigher ? "↓" : "↑"}
     </span>
   );
 };
@@ -250,7 +251,7 @@ const Chart = ({ from, marks }: ChartProps) => {
             </Disc>
           )}
           {coming !== undefined && !isInside(coming, from) && (
-            <Beyond from={from} position={coming} />
+            <Beyond fret={coming.fret} from={from} playing={playing} />
           )}
         </div>
       </div>
@@ -284,7 +285,7 @@ export const VariantB = ({
         <NextName {...parts} />
       </div>
       <WhereTo
-        className="roomy:text-stage-sm roomy:h-36 roomy:flex-col roomy:gap-0 side:roomy:h-12 side:roomy:flex-row side:roomy:gap-x-4 side:text-stage-sm side:h-11 flex h-8 items-center gap-x-2 text-2xl leading-none [grid-area:words]"
+        className="roomy:text-stage-sm roomy:h-36 roomy:flex-col roomy:gap-0 side:roomy:h-12 side:roomy:flex-row side:roomy:gap-x-4 side:text-stage-sm side:h-11 roomy:items-start side:roomy:items-center flex h-8 items-center gap-x-2 text-2xl leading-none [grid-area:words]"
         isInline
         {...parts}
       />

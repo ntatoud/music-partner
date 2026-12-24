@@ -56,24 +56,25 @@ interface NeckProps {
   readonly marks: Marks;
 }
 
-const Beyond = ({
-  from,
-  position,
-}: {
+interface BeyondProps {
+  readonly fret: number;
   readonly from: number;
-  readonly position: Position;
-}) => {
-  const higher = position.fret > from;
+  readonly playing: readonly Position[];
+}
+
+const Beyond = ({ fret, from, playing }: BeyondProps) => {
+  const isHigher = fret > from;
+  const isPlayedOnTop = playing.every(({ string }) => string < 4);
 
   return (
     <span
       className={cn(
-        "absolute top-(--top) z-20 flex -translate-y-1/2 items-center rounded-full border-3 border-dashed border-white bg-(--unplayed-fill) px-3 text-(length:--stage-sm) leading-none font-bold text-white",
-        higher ? "right-1" : "left-1"
+        "absolute top-(--top) z-20 -translate-y-1/2 rounded-full border-3 border-dashed border-white bg-(--unplayed-fill) px-3 pb-1 text-(length:--stage-sm) leading-none font-bold whitespace-nowrap text-white",
+        isHigher ? "right-2" : "left-2"
       )}
-      style={{ "--top": topOf(position.string) }}
+      style={{ "--top": topOf(isPlayedOnTop ? 5 : 2) }}
     >
-      {higher ? `${position.fret} ›` : `‹ ${position.fret}`}
+      {isHigher ? `case ${fret} ›` : `‹ case ${fret}`}
     </span>
   );
 };
@@ -189,7 +190,7 @@ const Neck = ({ from, marks }: NeckProps) => {
               ? []
               : [
                   <Sounding
-                    key={string}
+                    key={keyOf({ fret, string })}
                     left={middleOf(fret)}
                     string={string}
                   />,
@@ -244,7 +245,7 @@ const Neck = ({ from, marks }: NeckProps) => {
           )}
         </div>
         {coming !== undefined && !isInside(coming, from) && (
-          <Beyond from={from} position={coming} />
+          <Beyond fret={coming.fret} from={from} playing={playing} />
         )}
       </div>
       <span />
@@ -336,10 +337,10 @@ export const VariantA = ({
   return (
     <main className="side:grid-cols-[19rem_minmax(0,1fr)] side:grid-rows-[auto_auto_minmax(0,1fr)_auto] side:gap-x-4 side:[grid-template-areas:'head_neck'_'now_neck'_'verdict_neck'_'acts_strip'] roomy:gap-y-4 side:roomy:grid-cols-[24rem_minmax(0,1fr)] grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_auto_minmax(0,1fr)_auto_auto] gap-y-2 overflow-hidden px-4 pt-1 pb-3 [grid-template-areas:'head'_'now'_'verdict'_'neck'_'strip'_'acts']">
       <Header {...parts} />
-      <div className="side:h-25 roomy:h-28 roomy:grid-cols-[minmax(0,1fr)_17rem] side:grid-cols-[minmax(0,1fr)_7.5rem] side:roomy:grid-cols-[minmax(0,1fr)_10rem] grid h-20 grid-cols-[minmax(0,1fr)_9rem] items-center gap-4 [grid-area:now]">
+      <div className="side:h-25 roomy:h-28 roomy:grid-cols-[minmax(0,1fr)_17rem] side:grid-cols-[minmax(0,1fr)_8.5rem] side:roomy:grid-cols-[minmax(0,1fr)_10rem] grid h-20 grid-cols-[minmax(0,1fr)_9rem] items-center gap-4 [grid-area:now]">
         <NoteName {...parts} />
         <WhereTo
-          className="side:text-3xl roomy:text-stage-sm grid self-start pt-0.5 text-2xl leading-none"
+          className="roomy:text-stage-sm grid self-start pt-0.5 text-2xl leading-none"
           {...parts}
         />
       </div>
