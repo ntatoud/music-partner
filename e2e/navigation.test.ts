@@ -25,3 +25,25 @@ test("says so when the song does not exist", async ({ page }) => {
     page.getByRole("heading", { name: "Morceau introuvable" })
   ).toBeVisible();
 });
+
+test("says so when the page does not exist", async ({ page }) => {
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning") {
+      warnings.push(message.text());
+    }
+  });
+
+  await page.goto("/adresse-inconnue");
+
+  await expect(
+    page.getByRole("heading", { name: "Page introuvable" })
+  ).toBeVisible();
+  await expect(page.getByText("Not Found")).toHaveCount(0);
+  expect(warnings).toEqual([]);
+  await page.getByRole("link", { name: "Voir les morceaux" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(
+    page.getByRole("heading", { name: "Mes morceaux" })
+  ).toBeVisible();
+});
