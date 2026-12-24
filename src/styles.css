@@ -93,6 +93,15 @@
   padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
 }
 
+/* A button in the margin of the page, so that its icon lines up with the text. It takes no more than the notch leaves. */
+@utility ml-outdent {
+  margin-left: clamp(
+    --spacing(-3),
+    env(safe-area-inset-left) - --spacing(4),
+    0px
+  );
+}
+
 /* Only for a control whose :active state shows the touch. */
 @utility tap-highlight-none {
   -webkit-tap-highlight-color: transparent;

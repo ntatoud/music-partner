@@ -6,7 +6,7 @@ import { buttonVariants } from "#/components/ui/button.tsx";
 export const BackToSongs = () => (
   <Link
     className={buttonVariants({
-      className: "-mx-3 min-w-12 justify-self-start px-3",
+      className: "ml-outdent -mr-3 min-w-12 justify-self-start px-3",
       variant: "ghost",
     })}
     to="/"
