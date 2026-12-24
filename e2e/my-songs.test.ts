@@ -1,5 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+
+import { test } from "./session.ts";
 
 const fillStorage = async (page: Page, size: number) => {
   await expect(

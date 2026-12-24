@@ -54,6 +54,7 @@ jobs:
         with:
           node-version: "24"
           cache: true
+      - run: cp env.example .env
       - id: e2e
         run: vp run e2e --project=${{ matrix.browser }} --forbid-only
       - name: Save failed Playwright traces

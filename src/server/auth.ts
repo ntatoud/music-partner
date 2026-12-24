@@ -8,7 +8,10 @@ const google = () => {
   const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } =
     env;
 
-  return clientId === undefined || clientSecret === undefined
+  return clientId === undefined ||
+    clientId === "" ||
+    clientSecret === undefined ||
+    clientSecret === ""
     ? {}
     : { google: { clientId, clientSecret } };
 };

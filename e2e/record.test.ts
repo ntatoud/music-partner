@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+
+import { test } from "./session.ts";
 
 const RECORDING = "Mi La Ré Sol Si Mi Sol♯ Do♯ La Ré ";
 
