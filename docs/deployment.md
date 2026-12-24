@@ -35,11 +35,13 @@ The account owner performs the first publication once, from one clean checkout o
    vp exec void cloudflare status
    ```
 
-3. Set both required values on the draft Worker. Generate a random 32-byte secret in a password manager and enter the full HTTPS origin at the second prompt. Keep recovery copies in the owner's password manager. Leave Google credentials unset.
+3. Set all four required values on the draft Worker. Generate a random 32-byte secret in a password manager and enter the full HTTPS origin at the second prompt. Keep recovery copies in the owner's password manager. Register `https://app.musicpartner.workers.dev/api/auth/callback/google` as a redirect URI for the Google web client. Enter its ID and secret at the last two prompts.
 
    ```sh
    vp exec void secret put BETTER_AUTH_SECRET
    vp exec void secret put BETTER_AUTH_URL
+   vp exec void secret put GOOGLE_CLIENT_ID
+   vp exec void secret put GOOGLE_CLIENT_SECRET
    vp exec void secret list
    ```
 
@@ -65,7 +67,7 @@ Keep application secrets in Cloudflare. Rotate a Worker secret with `vp exec voi
 
 PRs run local migrations, build, checks, unit tests and Chromium/WebKit tests. After Ready succeeds on a push to main, `ci.yml` calls `deploy.yml` through `workflow_call` for the same commit. Ready compares the whole push. Changes confined to docs, root Markdown or agent skills skip publication. Production jobs queue one at a time. An older rerun cannot replace newer app code. The token is only passed to the Void deployment step.
 
-The final step retries HTTPS checks for the song library and `/api/health`. The latter checks the migrated user table without reading records. It returns a generic 503 on failure. A failed smoke test marks the run red and leaves the published version in place. Check the production job separately from Ready.
+The final step retries HTTPS checks for the redirect to `/login`, the Google sign-in button and `/api/health`. The latter checks the migrated user table without reading records. It returns a generic 503 on failure. A failed smoke test marks the run red and leaves the published version in place. Check the production job separately from Ready.
 
 ## Diagnose an incident
 

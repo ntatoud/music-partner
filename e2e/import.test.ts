@@ -1,7 +1,9 @@
 import { writeFile } from "node:fs/promises";
 
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+
+import { test } from "./session.ts";
 
 const ascii = (text: string) => [...new TextEncoder().encode(text)];
 

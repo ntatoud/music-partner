@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+
+import { test } from "./session.ts";
 
 test("dictates into the microphone when the voice stays on the device", async ({
   page,

@@ -14,7 +14,7 @@ vp install
 vp dev
 ```
 
-The microphone page works as is. Sign-in stays off until you fill in the Google values in `.env`. The file is not called `.env.example` because Void refuses that name.
+Google sign-in is required for every app page. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, register `http://localhost:3000/api/auth/callback/google` as a redirect URI in Google Cloud, then restart the dev server. Without credentials, the app stays on the sign-in page. Browser tests create temporary Better Auth sessions in local D1 and need no Google credentials. The file is not called `.env.example` because Void refuses that name.
 
 - [AGENTS.md](AGENTS.md): the rules, for humans and agents alike
 - [docs/adr](docs/adr): the decisions and their reasons

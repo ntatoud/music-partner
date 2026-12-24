@@ -1,5 +1,12 @@
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  HeadContent,
+  redirect,
+  Scripts,
+} from "@tanstack/react-router";
 import type { ReactNode } from "react";
+
+import { hasSession } from "#/server/session.ts";
 
 import styles from "#/styles.css?url";
 
@@ -16,6 +23,18 @@ const Document = ({ children }: { children: ReactNode }) => (
 );
 
 export const Route = createRootRoute({
+  beforeLoad: async ({ location }) => {
+    const connected = await hasSession();
+    const login = location.pathname === "/login";
+
+    if (!connected && !login) {
+      redirect({ throw: true, to: "/login" });
+    }
+
+    if (connected && login) {
+      redirect({ throw: true, to: "/" });
+    }
+  },
   head: () => ({
     links: [{ href: styles, rel: "stylesheet" }],
     meta: [

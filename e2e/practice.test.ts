@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+
+import { test } from "./session.ts";
 
 test("waits for the right note before it moves on", async ({
   browserName,

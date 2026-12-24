@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+
+import { test } from "./session.ts";
 
 test("opens a song, changes its tempo and comes back", async ({ page }) => {
   await page.goto("/tuner");
@@ -24,4 +26,14 @@ test("says so when the song does not exist", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Morceau introuvable" })
   ).toBeVisible();
+});
+
+test("signing out revokes access to protected pages", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page).toHaveURL("/");
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(page).toHaveURL("/login");
+  await page.goto("/settings");
+  await expect(page).toHaveURL("/login");
 });
