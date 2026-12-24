@@ -40,7 +40,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { content: "width=device-width, initial-scale=1", name: "viewport" },
-      { title: "music-partner" },
+      { title: "Music Partner" },
     ],
   }),
   shellComponent: Document,
