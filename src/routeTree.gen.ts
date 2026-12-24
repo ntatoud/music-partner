@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TabsRouteImport } from './routes/_tabs'
+import { Route as PRouteImport } from './routes/p'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
 import { Route as TabsDictionaryRouteImport } from './routes/_tabs/dictionary'
 import { Route as TabsProgressRouteImport } from './routes/_tabs/progress'
@@ -22,6 +23,11 @@ import { Route as SongsSongIdEditRouteImport } from './routes/songs.$songId_.edi
 
 const TabsRoute = TabsRouteImport.update({
   id: '/_tabs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PRoute = PRouteImport.update({
+  id: '/p',
+  path: '/p',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TabsIndexRoute = TabsIndexRouteImport.update({
@@ -72,6 +78,7 @@ const SongsSongIdEditRoute = SongsSongIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof TabsIndexRoute
+  '/p': typeof PRoute
   '/dictionary': typeof TabsDictionaryRoute
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/songs/$songId/edit': typeof SongsSongIdEditRoute
 }
 export interface FileRoutesByTo {
+  '/p': typeof PRoute
   '/dictionary': typeof TabsDictionaryRoute
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
@@ -95,6 +103,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_tabs': typeof TabsRouteWithChildren
+  '/p': typeof PRoute
   '/_tabs/dictionary': typeof TabsDictionaryRoute
   '/_tabs/progress': typeof TabsProgressRoute
   '/_tabs/settings': typeof TabsSettingsRoute
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/p'
     | '/dictionary'
     | '/progress'
     | '/settings'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/songs/$songId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/p'
     | '/dictionary'
     | '/progress'
     | '/settings'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_tabs'
+    | '/p'
     | '/_tabs/dictionary'
     | '/_tabs/progress'
     | '/_tabs/settings'
@@ -144,6 +156,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   TabsRoute: typeof TabsRouteWithChildren
+  PRoute: typeof PRoute
   ApiHealthRoute: typeof ApiHealthRoute
   SongsSongIdRoute: typeof SongsSongIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -157,6 +170,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof TabsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p': {
+      id: '/p'
+      path: '/p'
+      fullPath: '/p'
+      preLoaderRoute: typeof PRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_tabs/': {
@@ -245,6 +265,7 @@ const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   TabsRoute: TabsRouteWithChildren,
+  PRoute: PRoute,
   ApiHealthRoute: ApiHealthRoute,
   SongsSongIdRoute: SongsSongIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

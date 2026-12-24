@@ -69,6 +69,20 @@
   }
 }
 
+/* A window wider than it is high: text on the left, neck on the right. */
+@custom-variant side {
+  @media (orientation: landscape) {
+    @slot;
+  }
+}
+
+/* A tablet or a laptop, read from the same distance with fewer pixels in a centimetre. */
+@custom-variant roomy {
+  @media (min-width: 37.5rem) and (min-height: 30rem) {
+    @slot;
+  }
+}
+
 /* Chrome draws arrows on a scrollbar styled the standard way, so only Firefox gets it. */
 @utility soft-scrollbar {
   --scrollbar-thumb: color-mix(in oklch, var(--foreground) 25%, transparent);
@@ -177,6 +191,20 @@
     --stage-md: 3.25rem;
     --stage-lg: 6rem;
   }
+}
+
+/* PROTOTYPE of the practice screen: the materials of a flat neck, the same in both themes. */
+:root {
+  --board: oklch(0.31 0.015 50);
+  --board-dark: oklch(0.25 0.015 50);
+  --board-light: oklch(0.36 0.018 50);
+  --bronze: oklch(0.72 0.09 75);
+  --fret: oklch(0.7 0.005 250);
+  --headstock: oklch(0.62 0.09 60);
+  --inlay: oklch(0.9 0.01 90 / 55%);
+  --nut: oklch(0.95 0.015 90);
+  --prototype: oklch(0.42 0.19 310);
+  --string: oklch(0.82 0.005 250);
 }
 
 @media (prefers-color-scheme: dark) {

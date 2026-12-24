@@ -175,3 +175,5 @@ export const usePractice = (song: Song, tempo: number) => {
 
   return { ...practice, goTo, listen, play, stop };
 };
+
+export type Practising = ReturnType<typeof usePractice>;

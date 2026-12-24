@@ -10,6 +10,7 @@ import { NowPlaying } from "#/modules/practice/now-playing.tsx";
 import { SongStrip } from "#/modules/practice/song-strip.tsx";
 import { TempoSlider } from "#/modules/practice/tempo-slider.tsx";
 import { usePractice } from "#/modules/practice/use-practice.ts";
+import type { Practising } from "#/modules/practice/use-practice.ts";
 import { useWakeLock } from "#/modules/practice/use-wake-lock.ts";
 import {
   comingAfter,
@@ -41,7 +42,13 @@ const stepAt = (song: Song, index: number): GuitarStep => {
 const playedRight = (song: Song, heard: Heard | undefined) =>
   heard?.result === "right" ? [...positionsAt(song, heard.index)] : undefined;
 
-export const PracticePage = ({ song }: { readonly song: Song }) => {
+interface PracticePageProps {
+  /** Stands for the microphone in the prototype. */
+  readonly practice?: Practising;
+  readonly song: Song;
+}
+
+export const PracticePage = ({ practice, song }: PracticePageProps) => {
   const [chosenTempo, setChosenTempo] = useState<number>();
   const tempo = chosenTempo ?? song.tempo;
   const [ready, setReady] = useState(false);
@@ -50,8 +57,10 @@ export const PracticePage = ({ song }: { readonly song: Song }) => {
     setReady(true);
   }, []);
 
+  const own = usePractice(song, tempo);
+
   const { activity, goTo, heard, index, listen, play, right, stop } =
-    usePractice(song, tempo);
+    practice ?? own;
 
   const measures = useMemo(() => measuresOf(song), [song]);
   const range = useMemo(() => fretRangeOf(song), [song]);
