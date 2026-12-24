@@ -3,11 +3,6 @@ import { ArrowLeftIcon, ArrowRightIcon, Trash2Icon } from "lucide-react";
 import { Button } from "#/components/ui/button.tsx";
 import { DurationPicker } from "#/modules/editor/duration-picker.tsx";
 import { PitchButtons } from "#/modules/editor/pitch-buttons.tsx";
-import { positionText } from "#/modules/guitar/labels.ts";
-import { eventName } from "#/modules/practice/labels.ts";
-import { midiAt } from "#/music/guitar/tuning.ts";
-import { octave } from "#/music/pitch.ts";
-import { positionsOf } from "#/music/song/song.ts";
 import type { Song, SongEvent } from "#/music/song/song.ts";
 
 interface EventPanelProps {
@@ -19,7 +14,7 @@ interface EventPanelProps {
   readonly song: Song;
 }
 
-/** The chosen event, and all that can be done to it. */
+/** All that can be done to the chosen event. */
 export const EventPanel = ({
   event,
   index,
@@ -27,63 +22,68 @@ export const EventPanel = ({
   onEventChange,
   onMove,
   song,
-}: EventPanelProps) => (
-  <section aria-label="Note choisie" className="grid gap-3">
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="min-w-32 flex-1">
-        <p className="text-4xl font-bold" data-testid="chosen">
-          {eventName(song, event)}
-        </p>
-        <p className="text-muted-foreground">
-          {event.kind === "note" && (
-            <>Octave {octave(midiAt(song.tuning, event.position))} · </>
-          )}
-          {positionsOf(event)
-            .map((position) => positionText(position))
-            .join(", ")}
-        </p>
+}: EventPanelProps) => {
+  const changeDuration = (duration: number) => {
+    onEventChange({ ...event, duration });
+  };
+
+  return (
+    <div className="grid gap-3">
+      <div className="flex justify-between gap-2">
+        {event.kind !== "rest" && (
+          <div className="grid gap-1">
+            <p aria-hidden className="text-muted-foreground text-sm">
+              Hauteur
+            </p>
+            <PitchButtons
+              event={event}
+              onEventChange={onEventChange}
+              tuning={song.tuning}
+            />
+          </div>
+        )}
+        <div className="ml-auto grid gap-1">
+          <p aria-hidden className="text-muted-foreground text-sm">
+            Place
+          </p>
+          <div className="flex gap-2">
+            <Button
+              aria-label="Déplacer vers la gauche"
+              disabled={index === 0}
+              onClick={() => {
+                onMove(index - 1);
+              }}
+              size="touch-icon"
+              variant="outline"
+            >
+              <ArrowLeftIcon />
+            </Button>
+            <Button
+              aria-label="Déplacer vers la droite"
+              disabled={index === song.events.length - 1}
+              onClick={() => {
+                onMove(index + 1);
+              }}
+              size="touch-icon"
+              variant="outline"
+            >
+              <ArrowRightIcon />
+            </Button>
+          </div>
+        </div>
       </div>
-      {event.kind !== "rest" && (
-        <PitchButtons
-          event={event}
-          onEventChange={onEventChange}
-          tuning={song.tuning}
-        />
-      )}
-    </div>
-    <DurationPicker
-      duration={event.duration}
-      onDurationChange={(duration) => {
-        onEventChange({ ...event, duration });
-      }}
-    />
-    <div className="flex flex-wrap gap-2">
+      <DurationPicker
+        duration={event.duration}
+        onDurationChange={changeDuration}
+      />
       <Button
-        aria-label="Déplacer vers la gauche"
-        disabled={index === 0}
-        onClick={() => {
-          onMove(index - 1);
-        }}
-        size="touch-icon"
-        variant="outline"
+        className="justify-self-end"
+        onClick={onDelete}
+        variant="destructive"
       >
-        <ArrowLeftIcon />
-      </Button>
-      <Button
-        aria-label="Déplacer vers la droite"
-        disabled={index === song.events.length - 1}
-        onClick={() => {
-          onMove(index + 1);
-        }}
-        size="touch-icon"
-        variant="outline"
-      >
-        <ArrowRightIcon />
-      </Button>
-      <Button onClick={onDelete} size="touch" variant="destructive">
         <Trash2Icon />
         Supprimer
       </Button>
     </div>
-  </section>
-);
+  );
+};

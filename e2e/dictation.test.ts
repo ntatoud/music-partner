@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { chooseWay, newSong } from "./editor-steps.ts";
+
 test("dictates into the microphone when the voice stays on the device", async ({
   page,
 }) => {
@@ -26,9 +28,8 @@ test("dictates into the microphone when the voice stays on the device", async ({
 
     Object.assign(window, { SpeechRecognition: FakeRecognition });
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
-  await page.getByRole("radio", { name: "Dicter" }).click();
+  await newSong(page);
+  await chooseWay(page, "Dicter");
 
   const words = page.getByRole("textbox", { name: "Notes à ajouter" });
 
@@ -51,9 +52,8 @@ test("offers no microphone when the voice would leave the device", async ({
   await page.addInitScript(() => {
     Object.assign(window, { SpeechRecognition: EventTarget });
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
-  await page.getByRole("radio", { name: "Dicter" }).click();
+  await newSong(page);
+  await chooseWay(page, "Dicter");
 
   await expect(page.getByText("avec le micro de ton clavier")).toBeVisible();
   await expect(
@@ -72,9 +72,8 @@ test("stops a dictation while the browser downloads French", async ({
       }),
     });
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
-  await page.getByRole("radio", { name: "Dicter" }).click();
+  await newSong(page);
+  await chooseWay(page, "Dicter");
   await page.getByRole("button", { name: "Dicter au micro" }).click();
   await page.getByRole("button", { name: "Arrêter la dictée" }).click();
 

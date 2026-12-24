@@ -27,16 +27,9 @@ export const DeleteSongButton = ({
       }
     }}
   >
-    <AlertDialogTrigger
-      render={
-        <Button
-          aria-label="Supprimer le morceau"
-          size="touch-icon"
-          variant="destructive"
-        />
-      }
-    >
+    <AlertDialogTrigger render={<Button variant="destructive" />}>
       <Trash2Icon />
+      Supprimer le morceau
     </AlertDialogTrigger>
     <AlertDialogContent>
       <AlertDialogTitle>

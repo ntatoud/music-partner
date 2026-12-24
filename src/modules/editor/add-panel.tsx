@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { Choice } from "#/components/ui/choice.tsx";
 import { Dictation } from "#/modules/editor/dictation.tsx";
-import { FileImport } from "#/modules/editor/file-import.tsx";
+import { FileImport } from "#/modules/editor/late-parts.tsx";
 import { NotePalette } from "#/modules/editor/note-palette.tsx";
 import { Recorder } from "#/modules/editor/recorder.tsx";
 import type { useRecorder } from "#/modules/editor/use-recorder.ts";
@@ -33,26 +33,25 @@ export const AddPanel = ({ index, onAdd, recorder, song }: AddPanelProps) => {
   const [way, setWay] = useState<string>("notes");
 
   return (
-    <section aria-labelledby="add-title" className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-xl font-semibold" id="add-title">
-          Ajouter des notes
-        </h2>
-        <Choice
-          label="Façon d’ajouter"
-          onValueChange={(chosen) => {
-            recorder.stop();
-            setWay(chosen);
-          }}
-          options={WAYS}
-          value={way}
-        />
-      </div>
+    <div className="grid gap-2">
+      <Choice
+        label="Façon d’ajouter"
+        onValueChange={(chosen) => {
+          recorder.stop();
+          setWay(chosen);
+        }}
+        options={WAYS}
+        value={way}
+      />
       {way === "words" && <Dictation index={index} onAdd={onAdd} song={song} />}
       {way === "guitar" && (
         <Recorder onAdd={onAdd} recorder={recorder} song={song} />
       )}
-      {way === "file" && <FileImport onAdd={onAdd} song={song} />}
+      {way === "file" && (
+        <Suspense>
+          <FileImport onAdd={onAdd} song={song} />
+        </Suspense>
+      )}
       {(way === "notes" || way === "chords") && (
         <NotePalette
           index={index}
@@ -63,6 +62,6 @@ export const AddPanel = ({ index, onAdd, recorder, song }: AddPanelProps) => {
           song={song}
         />
       )}
-    </section>
+    </div>
   );
 };

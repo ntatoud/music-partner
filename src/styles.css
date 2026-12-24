@@ -76,6 +76,28 @@
   }
 }
 
+/* The editor in one column, with room for the neck, the strip and a panel. */
+@custom-variant stacked {
+  @media (width < 52.5rem) and (height >= 30rem) {
+    @slot;
+  }
+}
+
+/* The neck needs more: below this height, the panel gets its room. */
+@custom-variant stacked-neck {
+  @media (width < 52.5rem) and (height >= 37rem) {
+    @slot;
+  }
+}
+
+/* Two panes side by side: a large window, or a phone on its side. */
+@custom-variant beside {
+  @media (width >= 52.5rem) and (height >= 15rem),
+    (width >= 37.5rem) and (15rem <= height < 30rem) {
+    @slot;
+  }
+}
+
 /* Padding that also clears the notch and the home bar. */
 @utility pt-safe-* {
   padding-top: max(--spacing(--value(integer)), env(safe-area-inset-top));

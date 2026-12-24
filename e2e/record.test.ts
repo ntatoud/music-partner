@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
+import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+
 const RECORDING = "Mi La Ré Sol Si Mi Sol♯ Do♯ La Ré ";
 
 const HEADER_BYTES = 44;
@@ -54,9 +56,8 @@ test("writes down what is played on the guitar", async ({
 }) => {
   test.skip(browserName !== "chromium", "only Chromium plays a file as a mic");
 
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
-  await page.getByRole("radio", { name: "Guitare" }).click();
+  await newSong(page);
+  await chooseWay(page, "Guitare");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByTestId("heard")).toHaveText(/^(?:\S+ ){4}/u, {
     timeout: 15_000,
@@ -72,9 +73,13 @@ test("writes down what is played on the guitar", async ({
   const played = await strip.getByRole("radio").allTextContents();
 
   expect(RECORDING.repeat(2)).toContain(played.join(" "));
-  await expect(page.getByRole("status")).toHaveText(/^(?:59|60|61)$/u);
+  await openPanel(page, "Morceau");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText(
+    /^(?:59|60|61)$/u
+  );
 
   await strip.getByRole("radio").nth(1).click();
+  await openPanel(page, "Modifier");
   await expect(
     page.getByRole("radio", { exact: true, name: "Noire" })
   ).toBeChecked();
@@ -85,11 +90,11 @@ test("stays silent while it records", async ({ browserName, page }) => {
 
   const listen = page.getByRole("button", { name: "Écouter" });
 
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await newSong(page);
+  await chooseWay(page, "Notes");
   await page.getByRole("button", { exact: true, name: "Do" }).click();
   await page.getByRole("button", { exact: true, name: "Mi" }).click();
-  await page.getByRole("radio", { name: "Guitare" }).click();
+  await chooseWay(page, "Guitare");
   await listen.click();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(listen).toBeDisabled();

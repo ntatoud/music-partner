@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await newSong(page);
+  await chooseWay(page, "Notes");
 });
 
 test("writes a melody note by note, then plays it", async ({ page }) => {
@@ -23,6 +25,7 @@ test("writes a melody note by note, then plays it", async ({ page }) => {
   await expect(notes).toHaveText(["Do", "Ré", "Mi", /Silence/u, "Si"]);
 
   await notes.nth(2).click();
+  await openPanel(page, "Modifier");
   await page.getByRole("button", { exact: true, name: "Supprimer" }).click();
   await expect(notes).toHaveText(["Do", "Ré", /Silence/u, "Si"]);
   await expect(page.getByTestId("chosen")).toHaveText("Silence");
@@ -41,6 +44,7 @@ test("changes the pitch, the length and the place of a note", async ({
 
   await page.getByRole("button", { exact: true, name: "Do" }).click();
   await page.getByRole("button", { exact: true, name: "Mi" }).click();
+  await openPanel(page, "Modifier");
   await page.getByRole("button", { name: "Un demi-ton plus haut" }).click();
   await expect(notes).toHaveText(["Do", "Fa"]);
 
@@ -71,7 +75,7 @@ test("adds a note of any octave and any chord", async ({ page }) => {
     .getByRole("radiogroup", { name: "Position dans le morceau" })
     .getByRole("radio");
 
-  const add = page.getByRole("region", { name: "Ajouter des notes" });
+  const add = page.getByRole("tabpanel", { name: "Ajouter" });
 
   await add.getByRole("radio", { exact: true, name: "2" }).click();
   await expect(
@@ -84,13 +88,14 @@ test("adds a note of any octave and any chord", async ({ page }) => {
   await add.getByRole("button", { exact: true, name: "Si" }).click();
   await expect(page.getByText("Corde 1 · case 19")).toBeVisible();
 
-  await add.getByRole("radio", { name: "Accords" }).click();
+  await chooseWay(page, "Accords");
   await add.getByRole("radio", { name: "Mineur" }).click();
   await add.getByRole("button", { exact: true, name: "Lam" }).click();
   await add.getByRole("radio", { exact: true, name: "maj7" }).click();
   await add.getByRole("button", { exact: true, name: "Do♯maj7" }).click();
   await expect(notes).toHaveText(["Mi", "Si", "Lam", "Do♯maj7"]);
 
+  await openPanel(page, "Modifier");
   await page.getByRole("button", { name: "Un demi-ton plus bas" }).click();
   await expect(notes.nth(3)).toHaveText("Domaj7");
   await page.getByRole("button", { name: "Un demi-ton plus bas" }).click();
@@ -122,6 +127,7 @@ test("undoes a mistake with a button or the keyboard", async ({ page }) => {
   await undo.click();
   await expect(notes).toHaveText(["Do", "Mi"]);
 
+  await openPanel(page, "Morceau");
   await page.getByRole("textbox", { name: "Titre" }).press("Backspace");
   await expect(notes).toHaveText(["Do", "Mi"]);
 
@@ -138,7 +144,9 @@ test("plays the song from the chosen note and stops at its end", async ({
     .getByRole("radiogroup", { name: "Position dans le morceau" })
     .getByRole("radio");
 
+  await openPanel(page, "Morceau");
   await page.getByRole("slider", { name: "Tempo" }).press("End");
+  await openPanel(page, "Ajouter");
   await page.getByRole("button", { exact: true, name: "Do" }).click();
   await page.getByRole("button", { exact: true, name: "Mi" }).click();
   await notes.nth(0).click();
@@ -158,12 +166,14 @@ test("adds the notes written or dictated as words", async ({ page }) => {
     .getByRole("radio");
 
   await page.getByRole("button", { exact: true, name: "Do" }).click();
-  await page.getByRole("radio", { name: "Dicter" }).click();
+  await chooseWay(page, "Dicter");
 
   const words = page.getByRole("textbox", { name: "Notes à ajouter" });
 
   await words.fill("ré mi croche bonjour la mineur");
-  await expect(page.getByRole("alert")).toHaveText("Pas compris : bonjour");
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "Pas compris : bonjour"
+  );
   await page.getByRole("button", { name: "Ajouter au morceau" }).click();
   await expect(notes).toHaveText(["Do", "Ré", "Mi", "Lam"]);
   await expect(words).toHaveValue("");
