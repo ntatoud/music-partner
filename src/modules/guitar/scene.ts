@@ -155,6 +155,7 @@ export const createGuitarScene = (container: HTMLElement, range: FretRange) => {
   const plain = drawsOnProcessor();
   const renderer = new WebGLRenderer({ alpha: true, antialias: !plain });
   const stillness = matchMedia("(prefers-reduced-motion: reduce)");
+  const darkness = matchMedia("(prefers-color-scheme: dark)");
   const scene = new Scene();
   const camera = new PerspectiveCamera(32, 1, 0.1, 100);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -201,7 +202,7 @@ export const createGuitarScene = (container: HTMLElement, range: FretRange) => {
   sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { bottom: -6, left: -6, right: 9, top: 6 });
   scene.add(sun, guitar);
-  markers.addFretLabels(range.from + 1, range.to);
+  markers.showFretLabels(range.from + 1, range.to);
 
   controls.enableDamping = true;
   controls.enablePan = false;
@@ -296,7 +297,13 @@ export const createGuitarScene = (container: HTMLElement, range: FretRange) => {
 
   const observer = new ResizeObserver(resize);
 
+  const recolor = () => {
+    markers.showFretLabels(range.from + 1, range.to);
+    wake();
+  };
+
   observer.observe(container);
+  darkness.addEventListener("change", recolor);
   controls.addEventListener("start", wake);
   controls.addEventListener("change", () => {
     renderer.setAnimationLoop(draw);
@@ -305,6 +312,7 @@ export const createGuitarScene = (container: HTMLElement, range: FretRange) => {
   return {
     dispose: () => {
       observer.disconnect();
+      darkness.removeEventListener("change", recolor);
       renderer.setAnimationLoop(null);
       controls.dispose();
       markers.dispose();

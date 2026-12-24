@@ -15,7 +15,7 @@ const SegmentedControl = ({
 );
 
 const itemVariants = cva(
-  "text-foreground data-checked:bg-primary data-checked:text-primary-foreground focus-visible:ring-ring inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1.5 text-base font-medium whitespace-nowrap outline-none focus-visible:ring-3 disabled:opacity-50",
+  "text-foreground data-checked:bg-primary data-checked:text-primary-foreground inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1.5 text-base font-medium whitespace-nowrap disabled:opacity-50",
   {
     defaultVariants: { variant: "card" },
     variants: {

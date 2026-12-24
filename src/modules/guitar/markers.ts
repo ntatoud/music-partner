@@ -15,25 +15,34 @@ import {
   middleOf,
   STRINGS,
 } from "#/modules/guitar/geometry.ts";
-import { drawTexture } from "#/modules/guitar/materials.ts";
+import { drawTexture, tokenColor } from "#/modules/guitar/materials.ts";
 import type { Position } from "#/music/guitar/tuning.ts";
 
-export const PLAY_COLOR = "#1f45ff";
+export const PLAY_TOKEN = "--play-fill";
 
-const RIGHT_COLOR = "#0c8a3e";
-const LABEL_COLOR = "#7a7a7a";
 const TEXTURE = 128;
 const SINGLE_SIZE = 0.24;
 const SINGLE_SIZE_FROM_AFAR = 0.31;
 const CHORD_SIZE = 0.17;
 const FRET_LABEL_SIZE = 0.2;
+const BARRE_RADIUS = CHORD_SIZE * 0.42;
+const BARRE_EDGE = 0.012;
 
 const LAST_FRET_WITH_ROOM = 12;
 
 type Kind = "label" | "muted" | "next" | "open" | "play" | "right";
 
+const TOKENS: Record<Kind, string> = {
+  label: "--muted-foreground",
+  muted: "--unplayed-fill",
+  next: "--next-fill",
+  open: PLAY_TOKEN,
+  play: PLAY_TOKEN,
+  right: "--success-fill",
+};
+
 const write = (context: CanvasRenderingContext2D, text: string) => {
-  context.font = "800 80px system-ui, sans-serif";
+  context.font = `700 80px ${getComputedStyle(document.body).fontFamily}`;
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillText(text, TEXTURE / 2, TEXTURE / 2 + 5);
@@ -57,30 +66,30 @@ const drawDisc = (
 
 const DRAW: Record<
   Kind,
-  (context: CanvasRenderingContext2D, text: string) => void
+  (context: CanvasRenderingContext2D, color: string, text: string) => void
 > = {
-  label: (context, text) => {
-    context.fillStyle = LABEL_COLOR;
+  label: (context, color, text) => {
+    context.fillStyle = color;
     write(context, text);
   },
-  muted: (context) => {
-    drawDisc(context, "#333", "#fff", 5);
+  muted: (context, color) => {
+    drawDisc(context, color, "#fff", 5);
     write(context, "×");
   },
-  next: (context, text) => {
+  next: (context, color, text) => {
     context.setLineDash([22, 14]);
-    drawDisc(context, "rgb(0 0 0 / 55%)", "#fff", 9);
+    drawDisc(context, color, "#fff", 9);
     write(context, text);
   },
-  open: (context) => {
-    drawDisc(context, "#fff", PLAY_COLOR, 18);
+  open: (context, color) => {
+    drawDisc(context, "#fff", color, 18);
   },
-  play: (context, text) => {
-    drawDisc(context, PLAY_COLOR, "#fff", 9);
+  play: (context, color, text) => {
+    drawDisc(context, color, "#fff", 9);
     write(context, text);
   },
-  right: (context) => {
-    drawDisc(context, RIGHT_COLOR, "#fff", 9);
+  right: (context, color) => {
+    drawDisc(context, color, "#fff", 9);
     write(context, "✓");
   },
 };
@@ -102,21 +111,22 @@ const createBarre = (positions: readonly Position[]) => {
   const low = ends.at(0) ?? at(0, 0);
   const high = ends.at(-1) ?? low;
 
-  const barre = new Mesh(
-    new CapsuleGeometry(CHORD_SIZE * 0.42, high.y - low.y, 6, 16),
-    new MeshBasicMaterial({
-      color: PLAY_COLOR,
-      depthTest: false,
-      opacity: 0.6,
-      toneMapped: false,
-      transparent: true,
-    })
-  );
+  const layers = [
+    { color: "white", radius: BARRE_RADIUS + BARRE_EDGE },
+    { color: tokenColor(PLAY_TOKEN), radius: BARRE_RADIUS },
+  ];
 
-  barre.position.copy(low).lerp(high, 0.5);
-  barre.renderOrder = 1;
+  return layers.map(({ color, radius }, order) => {
+    const layer = new Mesh(
+      new CapsuleGeometry(radius, high.y - low.y, 6, 16),
+      new MeshBasicMaterial({ color, depthTest: false, toneMapped: false })
+    );
 
-  return barre;
+    layer.position.copy(low).lerp(high, 0.5);
+    layer.renderOrder = 1 + order;
+
+    return layer;
+  });
 };
 
 const empty = (group: Group) => {
@@ -138,19 +148,21 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
   const singleSize = fromAfar ? SINGLE_SIZE_FROM_AFAR : SINGLE_SIZE;
   const plane = new PlaneGeometry(1, 1);
   const textures = new Map<string, Texture>();
+  const labels = new Group();
   const playing = new Group();
   const coming = new Group();
   const cheering = new Group();
 
-  guitar.add(playing, coming, cheering);
+  guitar.add(labels, playing, coming, cheering);
 
   const textureOf = (kind: Kind, text: string) => {
-    const key = `${kind}${text}`;
+    const color = tokenColor(TOKENS[kind]);
+    const key = `${kind}${text}${color}`;
 
     const texture =
       textures.get(key) ??
       drawTexture(TEXTURE, (context) => {
-        DRAW[kind](context, text);
+        DRAW[kind](context, color, text);
       });
 
     textures.set(key, texture);
@@ -193,7 +205,9 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
     }
   };
 
-  const addFretLabels = (from: number, to: number) => {
+  const showFretLabels = (from: number, to: number) => {
+    empty(labels);
+
     for (const index of Array.from({ length: to - from + 1 }).keys()) {
       const fret = from + index;
 
@@ -203,7 +217,7 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
         label.position.copy(
           at(middleOf(fret), -boardHalf(middleOf(fret)) - 0.13, BOARD)
         );
-        guitar.add(label);
+        labels.add(label);
       }
     }
   };
@@ -215,7 +229,7 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
       const held = positions.filter((position) => position.finger === finger);
 
       if (isBarre(held)) {
-        playing.add(createBarre(held));
+        playing.add(...createBarre(held));
       }
     }
 
@@ -282,13 +296,13 @@ export const createMarkers = (guitar: Object3D, fromAfar: boolean) => {
   };
 
   return {
-    addFretLabels,
     ageRight,
     dispose,
     lift: (height: number) => {
       playing.position.z = height * 0.6;
     },
     showComing,
+    showFretLabels,
     showPlaying,
     showRight,
   };
