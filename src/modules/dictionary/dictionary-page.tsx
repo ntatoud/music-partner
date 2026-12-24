@@ -28,6 +28,15 @@ const KINDS = {
   },
 };
 
+const painted = async () => {
+  const { promise, resolve } = Promise.withResolvers<undefined>();
+
+  requestAnimationFrame(() => {
+    setTimeout(resolve, 0);
+  });
+  await promise;
+};
+
 interface DictionaryPageProps {
   /** The note or the chord the link asks for, maybe one we do not have. */
   readonly address: string | undefined;
@@ -37,13 +46,14 @@ interface DictionaryPageProps {
 export const DictionaryPage = (place: DictionaryPageProps) => {
   const hydrated = useHydrated();
   const navigate = useNavigate();
-  // WARNING: the address follows late on a slow phone, and the neck would show the chord before.
+  // WARNING: the address takes its time on a slow phone: show the choice, paint it, then navigate.
   const [{ address, kind }, show] = useOptimistic(place);
 
   // WARNING: without replace, "back" replays each choice instead of leaving the dictionary.
   const goTo = (next: DictionaryPageProps) => {
     startTransition(async () => {
       show(next);
+      await painted();
       await navigate({
         params: { entry: next.address, kind: next.kind },
         replace: true,
