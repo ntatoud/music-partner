@@ -138,8 +138,8 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
       </header>
       {refused && (
         <p className="text-destructive" role="alert">
-          Ce changement n’est pas gardé : l’espace de cet appareil est plein ou
-          bloqué.
+          Ce changement n’est pas gardé&nbsp;: l’espace de cet appareil est
+          plein ou bloqué.
         </p>
       )}
       <div className="flex">
