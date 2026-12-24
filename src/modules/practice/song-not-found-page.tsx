@@ -1,8 +1,9 @@
-import { BackToSongs } from "#/modules/practice/back-to-songs.tsx";
+import { MessagePage } from "#/modules/layout/message-page.tsx";
+import { SongsButton } from "#/modules/layout/songs-button.tsx";
 
 export const SongNotFoundPage = () => (
-  <main className="grid gap-4 p-6">
-    <BackToSongs />
-    <h1 className="text-2xl font-semibold">Morceau introuvable</h1>
-  </main>
+  <MessagePage actions={<SongsButton />} title="Morceau introuvable">
+    Il n’est pas sur cet appareil. Un morceau que tu crées reste sur l’appareil
+    où tu l’as écrit.
+  </MessagePage>
 );

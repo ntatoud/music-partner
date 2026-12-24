@@ -7,6 +7,16 @@ const Document = ({ children }: { children: ReactNode }) => (
   <html lang="fr">
     <head>
       <HeadContent />
+      <meta
+        content="#ffffff"
+        media="(prefers-color-scheme: light)"
+        name="theme-color"
+      />
+      <meta
+        content="#0a0a0a"
+        media="(prefers-color-scheme: dark)"
+        name="theme-color"
+      />
     </head>
     <body>
       {children}
@@ -17,10 +27,22 @@ const Document = ({ children }: { children: ReactNode }) => (
 
 export const Route = createRootRoute({
   head: () => ({
-    links: [{ href: styles, rel: "stylesheet" }],
+    links: [
+      { href: styles, rel: "stylesheet" },
+      { href: "/icon.svg", rel: "icon", type: "image/svg+xml" },
+    ],
     meta: [
       { charSet: "utf-8" },
-      { content: "width=device-width, initial-scale=1", name: "viewport" },
+      {
+        content:
+          "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
+        name: "viewport",
+      },
+      {
+        content:
+          "Apprends un morceau à la guitare\u00A0: l’application montre quoi jouer, t’écoute au micro et te dit si la note est juste.",
+        name: "description",
+      },
       { title: "music-partner" },
     ],
   }),

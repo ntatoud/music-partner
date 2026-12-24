@@ -1,14 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { pageTitle } from "#/modules/layout/page-title.ts";
 import { EmptySongPage } from "#/modules/practice/empty-song-page.tsx";
 import { PracticePage } from "#/modules/practice/practice-page.tsx";
 import { SongNotFoundPage } from "#/modules/practice/song-not-found-page.tsx";
-import { useMySongs } from "#/modules/songs/my-songs.ts";
+import { mySongs, useMySongs } from "#/modules/songs/my-songs.ts";
 import { EXAMPLES } from "#/music/examples/examples.ts";
+import type { Song } from "#/music/song/song.ts";
+
+const songIn = (mine: readonly Song[], songId: string) =>
+  [...EXAMPLES, ...mine].find(({ id }) => id === songId);
 
 const Practice = () => {
   const { songId } = Route.useParams();
-  const song = [...EXAMPLES, ...useMySongs()].find(({ id }) => id === songId);
+  const song = songIn(useMySongs(), songId);
 
   if (song === undefined) {
     return <SongNotFoundPage />;
@@ -26,5 +31,7 @@ export const Route = createFileRoute("/songs/$songId")({
   ssr: ({ params }) =>
     params.status === "success" &&
     EXAMPLES.some(({ id }) => id === params.value.songId),
+  head: ({ params }) =>
+    pageTitle(songIn(mySongs(), params.songId)?.title ?? "Morceau"),
   component: Practice,
 });

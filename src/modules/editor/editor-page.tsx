@@ -112,7 +112,7 @@ export const EditorPage = ({ song }: { readonly song: Song }) => {
   });
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-4 px-4 pt-2 pb-4">
+    <main className="pt-safe-2 pr-safe-4 pb-safe-4 pl-safe-4 mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-4">
       <header className="flex items-center gap-3">
         <BackToSongs />
         <h1 className="sr-only">Modifier le morceau</h1>

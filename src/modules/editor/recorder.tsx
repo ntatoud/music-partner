@@ -38,7 +38,7 @@ export const Recorder = ({ onAdd, recorder, song }: RecorderProps) => {
     <div className="grid gap-3">
       <p className="text-muted-foreground text-sm">
         {song.events.length === 0
-          ? "Joue une note à la fois, à ton rythme : le tempo est trouvé tout seul."
+          ? "Joue une note à la fois, à ton rythme\u00A0: le tempo est trouvé tout seul."
           : `Joue une note à la fois, au tempo du morceau (${song.tempo}).`}{" "}
         Les accords ne sont pas reconnus. Le son reste sur ton appareil.
       </p>
