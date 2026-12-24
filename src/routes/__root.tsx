@@ -1,6 +1,8 @@
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { PageNotFound } from "#/modules/layout/page-not-found.tsx";
+
 import styles from "#/styles.css?url";
 
 const Document = ({ children }: { children: ReactNode }) => (
@@ -24,5 +26,6 @@ export const Route = createRootRoute({
       { title: "music-partner" },
     ],
   }),
+  notFoundComponent: PageNotFound,
   shellComponent: Document,
 });
