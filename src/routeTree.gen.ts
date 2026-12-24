@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as TabsRouteImport } from './routes/_tabs'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
-import { Route as TabsDictionaryRouteImport } from './routes/_tabs/dictionary'
 import { Route as TabsProgressRouteImport } from './routes/_tabs/progress'
 import { Route as TabsSettingsRouteImport } from './routes/_tabs/settings'
 import { Route as TabsTunerRouteImport } from './routes/_tabs/tuner'
@@ -20,6 +19,7 @@ import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as SongsSongIdRouteImport } from './routes/songs.$songId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as SongsSongIdEditRouteImport } from './routes/songs.$songId_.edit'
+import { Route as TabsDictionaryChar123KindChar125Char123EntryChar125RouteImport } from './routes/_tabs/dictionary.{-$kind}.{-$entry}'
 
 const SplatRoute = SplatRouteImport.update({
   id: '/$',
@@ -33,11 +33,6 @@ const TabsRoute = TabsRouteImport.update({
 const TabsIndexRoute = TabsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => TabsRoute,
-} as any)
-const TabsDictionaryRoute = TabsDictionaryRouteImport.update({
-  id: '/dictionary',
-  path: '/dictionary',
   getParentRoute: () => TabsRoute,
 } as any)
 const TabsProgressRoute = TabsProgressRouteImport.update({
@@ -75,11 +70,16 @@ const SongsSongIdEditRoute = SongsSongIdEditRouteImport.update({
   path: '/songs/$songId/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TabsDictionaryChar123KindChar125Char123EntryChar125Route =
+  TabsDictionaryChar123KindChar125Char123EntryChar125RouteImport.update({
+    id: '/dictionary/{-$kind}/{-$entry}',
+    path: '/dictionary/{-$kind}/{-$entry}',
+    getParentRoute: () => TabsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/': typeof TabsIndexRoute
-  '/dictionary': typeof TabsDictionaryRoute
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
   '/tuner': typeof TabsTunerRoute
@@ -87,10 +87,10 @@ export interface FileRoutesByFullPath {
   '/songs/$songId': typeof SongsSongIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/songs/$songId/edit': typeof SongsSongIdEditRoute
+  '/dictionary/{-$kind}/{-$entry}': typeof TabsDictionaryChar123KindChar125Char123EntryChar125Route
 }
 export interface FileRoutesByTo {
   '/$': typeof SplatRoute
-  '/dictionary': typeof TabsDictionaryRoute
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
   '/tuner': typeof TabsTunerRoute
@@ -99,12 +99,12 @@ export interface FileRoutesByTo {
   '/': typeof TabsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/songs/$songId/edit': typeof SongsSongIdEditRoute
+  '/dictionary/{-$kind}/{-$entry}': typeof TabsDictionaryChar123KindChar125Char123EntryChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/$': typeof SplatRoute
   '/_tabs': typeof TabsRouteWithChildren
-  '/_tabs/dictionary': typeof TabsDictionaryRoute
   '/_tabs/progress': typeof TabsProgressRoute
   '/_tabs/settings': typeof TabsSettingsRoute
   '/_tabs/tuner': typeof TabsTunerRoute
@@ -113,13 +113,13 @@ export interface FileRoutesById {
   '/_tabs/': typeof TabsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/songs/$songId_/edit': typeof SongsSongIdEditRoute
+  '/_tabs/dictionary/{-$kind}/{-$entry}': typeof TabsDictionaryChar123KindChar125Char123EntryChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/$'
     | '/'
-    | '/dictionary'
     | '/progress'
     | '/settings'
     | '/tuner'
@@ -127,10 +127,10 @@ export interface FileRouteTypes {
     | '/songs/$songId'
     | '/api/auth/$'
     | '/songs/$songId/edit'
+    | '/dictionary/{-$kind}/{-$entry}'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$'
-    | '/dictionary'
     | '/progress'
     | '/settings'
     | '/tuner'
@@ -139,11 +139,11 @@ export interface FileRouteTypes {
     | '/'
     | '/api/auth/$'
     | '/songs/$songId/edit'
+    | '/dictionary/{-$kind}/{-$entry}'
   id:
     | '__root__'
     | '/$'
     | '/_tabs'
-    | '/_tabs/dictionary'
     | '/_tabs/progress'
     | '/_tabs/settings'
     | '/_tabs/tuner'
@@ -152,6 +152,7 @@ export interface FileRouteTypes {
     | '/_tabs/'
     | '/api/auth/$'
     | '/songs/$songId_/edit'
+    | '/_tabs/dictionary/{-$kind}/{-$entry}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,13 +185,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof TabsIndexRouteImport
-      parentRoute: typeof TabsRoute
-    }
-    '/_tabs/dictionary': {
-      id: '/_tabs/dictionary'
-      path: '/dictionary'
-      fullPath: '/dictionary'
-      preLoaderRoute: typeof TabsDictionaryRouteImport
       parentRoute: typeof TabsRoute
     }
     '/_tabs/progress': {
@@ -242,23 +236,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SongsSongIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_tabs/dictionary/{-$kind}/{-$entry}': {
+      id: '/_tabs/dictionary/{-$kind}/{-$entry}'
+      path: '/dictionary/{-$kind}/{-$entry}'
+      fullPath: '/dictionary/{-$kind}/{-$entry}'
+      preLoaderRoute: typeof TabsDictionaryChar123KindChar125Char123EntryChar125RouteImport
+      parentRoute: typeof TabsRoute
+    }
   }
 }
 
 interface TabsRouteChildren {
-  TabsDictionaryRoute: typeof TabsDictionaryRoute
   TabsProgressRoute: typeof TabsProgressRoute
   TabsSettingsRoute: typeof TabsSettingsRoute
   TabsTunerRoute: typeof TabsTunerRoute
   TabsIndexRoute: typeof TabsIndexRoute
+  TabsDictionaryChar123KindChar125Char123EntryChar125Route: typeof TabsDictionaryChar123KindChar125Char123EntryChar125Route
 }
 
 const TabsRouteChildren: TabsRouteChildren = {
-  TabsDictionaryRoute: TabsDictionaryRoute,
   TabsProgressRoute: TabsProgressRoute,
   TabsSettingsRoute: TabsSettingsRoute,
   TabsTunerRoute: TabsTunerRoute,
   TabsIndexRoute: TabsIndexRoute,
+  TabsDictionaryChar123KindChar125Char123EntryChar125Route:
+    TabsDictionaryChar123KindChar125Char123EntryChar125Route,
 }
 
 const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)

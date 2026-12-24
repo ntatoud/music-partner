@@ -1,5 +1,5 @@
 import { chordName } from "#/modules/guitar/labels.ts";
-import { chordOf, ROOTS } from "#/music/guitar/chords.ts";
+import { chordOf, EASY_CHORDS, ROOTS } from "#/music/guitar/chords.ts";
 import type { Quality } from "#/music/guitar/chords.ts";
 import {
   LAST_FRET,
@@ -14,6 +14,8 @@ import type { SongEvent } from "#/music/song/song.ts";
 import { chord } from "#/music/song/write.ts";
 
 export interface Entry {
+  /** What the address of the page calls it, such as "fa-diese-m7". */
+  readonly address: string;
   /** Other places on the neck that sound the same. */
   readonly elsewhere: readonly Position[];
   readonly event: SongEvent;
@@ -30,6 +32,12 @@ export interface EntryFamily {
   readonly title: string;
 }
 
+// WARNING: plain letters only, as a message app may cut a link at a "♯".
+const addressOf = (root: string, rest: string) =>
+  [root.replace("♯", "-diese").replace("é", "e").toLowerCase(), rest]
+    .filter(Boolean)
+    .join("-");
+
 const LOWEST = midiAt(STANDARD_TUNING, { fret: 0, string: 6 });
 const HIGHEST = midiAt(STANDARD_TUNING, { fret: LAST_FRET, string: 1 });
 
@@ -45,6 +53,7 @@ const noteEntries = (midi: number): Entry[] => {
     ? []
     : [
         {
+          address: addressOf(noteName(midi), String(octave(midi))),
           elsewhere,
           event: { duration: WHOLE, kind: "note", position },
           name: `${noteName(midi)}${octave(midi)}`,
@@ -68,6 +77,7 @@ const chordGroup = (title: string, quality: Quality): EntryGroup => ({
     const fingering = chordOf(root, quality);
 
     return {
+      address: addressOf(chordName(root), quality),
       elsewhere: [],
       event: chord(WHOLE, fingering),
       name: chordName(fingering.name),
@@ -76,7 +86,7 @@ const chordGroup = (title: string, quality: Quality): EntryGroup => ({
   title,
 });
 
-export const CHORDS: readonly EntryFamily[] = [
+const BY_QUALITY: readonly EntryFamily[] = [
   { groups: [chordGroup("Accords majeurs", "")], title: "Majeurs" },
   { groups: [chordGroup("Accords mineurs", "m")], title: "Mineurs" },
   {
@@ -95,4 +105,20 @@ export const CHORDS: readonly EntryFamily[] = [
     title: "Suspendus",
   },
   { groups: [chordGroup("Accords diminués", "dim")], title: "Diminués" },
+];
+
+export const entriesOf = (families: readonly EntryFamily[]) =>
+  families.flatMap(({ groups }) => groups.flatMap(({ entries }) => entries));
+
+const easyEntry = (easy: string) =>
+  entriesOf(BY_QUALITY).filter(({ name }) => name === chordName(easy));
+
+export const CHORDS: readonly EntryFamily[] = [
+  {
+    groups: [
+      { entries: EASY_CHORDS.flatMap(easyEntry), title: "Accords faciles" },
+    ],
+    title: "Faciles",
+  },
+  ...BY_QUALITY,
 ];

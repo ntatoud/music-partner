@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 
 const TABS = [
   { Icon: MusicIcon, label: "Morceaux", to: "/" },
-  { Icon: BookOpenIcon, label: "Dictionnaire", to: "/dictionary" },
+  {
+    Icon: BookOpenIcon,
+    label: "Dictionnaire",
+    to: "/dictionary/{-$kind}/{-$entry}",
+  },
   { Icon: MicIcon, label: "Micro", to: "/tuner" },
   { Icon: SettingsIcon, label: "Réglages", to: "/settings" },
 ] as const;
@@ -19,9 +23,10 @@ export const TabsLayout = ({ children }: { readonly children: ReactNode }) => (
     >
       {TABS.map(({ Icon, label, to }) => (
         <Link
-          activeOptions={{ exact: true }}
+          activeOptions={{ exact: to === "/" }}
           className="text-muted-foreground aria-[current=page]:text-foreground aria-[current=page]:bg-muted active:bg-muted rail:flex-none rail:flex-col rail:rounded-lg rail:px-3 rail:py-2 rail:text-base tap-highlight-none flex min-h-12 flex-1 flex-col items-center justify-center gap-1 py-1 text-xs min-[30rem]:flex-row min-[30rem]:gap-2 min-[30rem]:text-sm"
           key={to}
+          params={{ entry: undefined, kind: undefined }}
           to={to}
         >
           <Icon aria-hidden />
