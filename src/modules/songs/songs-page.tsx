@@ -40,7 +40,7 @@ export const SongsPage = ({
   };
 
   return (
-    <main className="grid gap-6 p-6">
+    <main className="grid grid-cols-1 gap-6 p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Mes morceaux</h1>
         <Button disabled={!hydrated} onClick={create} size="touch">
@@ -58,7 +58,7 @@ export const SongsPage = ({
           Les morceaux que tu crées restent sur cet appareil.
         </p>
       ) : (
-        <ul aria-label="Mes morceaux" className="grid gap-3">
+        <ul aria-label="Mes morceaux" className="grid grid-cols-1 gap-3">
           {mine.map((song) => (
             <li className="flex items-stretch gap-3" key={song.id}>
               <SongLink song={song} />

@@ -46,6 +46,26 @@ test("keeps a new song on the device until it is deleted", async ({ page }) => {
   await expect(page.getByText("Ma berceuse")).toHaveCount(0);
 });
 
+test("keeps every action on a phone screen next to a long title", async ({
+  page,
+}) => {
+  const title =
+    "Une chanson au titre bien trop long pour un téléphone, ".repeat(3);
+
+  await page.setViewportSize({ height: 660, width: 393 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await page.getByRole("textbox", { name: "Titre" }).fill(title);
+  await page.getByRole("link", { name: "Morceaux" }).click();
+
+  await expect(
+    page.getByRole("link", { name: /^Modifier Une chanson/u })
+  ).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.getByRole("button", { name: "Nouveau morceau" })
+  ).toBeInViewport({ ratio: 1 });
+});
+
 test("says so when the device has no room left", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Nouveau morceau" }).click();
