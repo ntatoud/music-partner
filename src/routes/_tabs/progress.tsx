@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { ComingSoonPage } from "#/modules/layout/coming-soon-page.tsx";
+import { pageTitle } from "#/modules/layout/page-title.ts";
 
 const Progress = () => (
   <ComingSoonPage title="Progrès">
@@ -9,5 +10,6 @@ const Progress = () => (
 );
 
 export const Route = createFileRoute("/_tabs/progress")({
+  head: () => pageTitle("Progrès"),
   component: Progress,
 });

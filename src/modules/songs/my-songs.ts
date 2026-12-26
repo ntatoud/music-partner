@@ -51,6 +51,9 @@ const subscribe = (onChange: () => void) => {
   };
 };
 
+/** For code outside a component. Empty on the server. */
+export const mySongs = () => parse(read());
+
 const readOnServer = () => EMPTY;
 
 /** The songs of the user, kept on this device, the newest first. */
@@ -62,14 +65,14 @@ export const useMySongs = () => {
 
 /** Replaces the song with the same id, or adds it. Fails when it is not kept. */
 export const saveSong = (song: Song) => {
-  const songs = parse(read());
+  const songs = mySongs();
   const index = songs.findIndex(({ id }) => id === song.id);
 
   return write(index === -1 ? [song, ...songs] : songs.with(index, song));
 };
 
 export const deleteSong = (songId: string) =>
-  write(parse(read()).filter(({ id }) => id !== songId));
+  write(mySongs().filter(({ id }) => id !== songId));
 
 export const emptySong = (): Song => ({
   events: [],

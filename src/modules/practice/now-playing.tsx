@@ -24,13 +24,15 @@ const Verdict = ({ heard, song }: VerdictProps) => (
     {heard?.result === "right" && (
       <>
         <CheckIcon aria-hidden className="size-14" strokeWidth={4} />
-        <span className="sr-only">Bonne note : {heardName(song, heard)}</span>
+        <span className="sr-only">
+          Bonne note&nbsp;: {heardName(song, heard)}
+        </span>
       </>
     )}
     {heard?.result === "wrong" && (
       <>
         <XIcon aria-hidden className="size-10" strokeWidth={4} />
-        <span className="sr-only">Entendu : </span>
+        <span className="sr-only">Entendu&nbsp;: </span>
         {heardName(song, heard)}
       </>
     )}

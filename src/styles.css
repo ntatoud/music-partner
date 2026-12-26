@@ -21,6 +21,51 @@
   }
 }
 
+/* Room for the navigation on the left. Any other window has it at the bottom. */
+@custom-variant rail {
+  @media (width >= 37.5rem) and (height >= 30rem) {
+    @slot;
+  }
+}
+
+/* Padding that also clears the notch and the home bar. */
+@utility pt-safe-* {
+  padding-top: max(--spacing(--value(integer)), env(safe-area-inset-top));
+}
+
+@utility pb-safe-* {
+  padding-bottom: max(--spacing(--value(integer)), env(safe-area-inset-bottom));
+}
+
+@utility pl-safe-* {
+  padding-left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+}
+
+@utility pr-safe-* {
+  padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
+/* Only for a control whose :active state shows the touch. */
+@utility tap-highlight-none {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer base {
+  a,
+  button,
+  input,
+  textarea,
+  [role="radio"],
+  [role="slider"] {
+    @apply touch-manipulation;
+  }
+
+  button,
+  [role="radio"] {
+    @apply select-none;
+  }
+}
+
 /* Chrome draws arrows on a scrollbar styled the standard way, so only Firefox gets it. */
 @utility soft-scrollbar {
   --scrollbar-thumb: color-mix(in oklch, var(--foreground) 25%, transparent);

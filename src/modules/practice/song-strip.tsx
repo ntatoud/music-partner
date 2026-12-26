@@ -53,7 +53,7 @@ export const SongStrip = ({
 
   return (
     <div
-      className="soft-scrollbar relative -mx-4 overflow-x-auto px-4 pt-1 pb-3 motion-safe:scroll-smooth"
+      className="soft-scrollbar relative -mx-4 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-3 motion-safe:scroll-smooth"
       ref={strip}
     >
       <SegmentedControl

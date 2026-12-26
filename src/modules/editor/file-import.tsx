@@ -160,7 +160,7 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
       {file !== undefined && file.parts.length > 0 && (
         <section aria-labelledby="parts-title" className="grid gap-2">
           <h3 className="font-medium" id="parts-title">
-            Quel instrument ajouter ?
+            Quel instrument ajouter&#x202F;?
           </h3>
           {file.parts.map((part, index) => (
             <Button

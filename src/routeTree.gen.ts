@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as TabsRouteImport } from './routes/_tabs'
 import { Route as TabsIndexRouteImport } from './routes/_tabs/index'
 import { Route as TabsDictionaryRouteImport } from './routes/_tabs/dictionary'
@@ -20,6 +21,11 @@ import { Route as SongsSongIdRouteImport } from './routes/songs.$songId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as SongsSongIdEditRouteImport } from './routes/songs.$songId_.edit'
 
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TabsRoute = TabsRouteImport.update({
   id: '/_tabs',
   getParentRoute: () => rootRouteImport,
@@ -71,6 +77,7 @@ const SongsSongIdEditRoute = SongsSongIdEditRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/$': typeof SplatRoute
   '/': typeof TabsIndexRoute
   '/dictionary': typeof TabsDictionaryRoute
   '/progress': typeof TabsProgressRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/songs/$songId/edit': typeof SongsSongIdEditRoute
 }
 export interface FileRoutesByTo {
+  '/$': typeof SplatRoute
   '/dictionary': typeof TabsDictionaryRoute
   '/progress': typeof TabsProgressRoute
   '/settings': typeof TabsSettingsRoute
@@ -94,6 +102,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/$': typeof SplatRoute
   '/_tabs': typeof TabsRouteWithChildren
   '/_tabs/dictionary': typeof TabsDictionaryRoute
   '/_tabs/progress': typeof TabsProgressRoute
@@ -108,6 +117,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/$'
     | '/'
     | '/dictionary'
     | '/progress'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/songs/$songId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/$'
     | '/dictionary'
     | '/progress'
     | '/settings'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/songs/$songId/edit'
   id:
     | '__root__'
+    | '/$'
     | '/_tabs'
     | '/_tabs/dictionary'
     | '/_tabs/progress'
@@ -143,6 +155,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  SplatRoute: typeof SplatRoute
   TabsRoute: typeof TabsRouteWithChildren
   ApiHealthRoute: typeof ApiHealthRoute
   SongsSongIdRoute: typeof SongsSongIdRoute
@@ -152,6 +165,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_tabs': {
       id: '/_tabs'
       path: ''
@@ -244,6 +264,7 @@ const TabsRouteChildren: TabsRouteChildren = {
 const TabsRouteWithChildren = TabsRoute._addFileChildren(TabsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  SplatRoute: SplatRoute,
   TabsRoute: TabsRouteWithChildren,
   ApiHealthRoute: ApiHealthRoute,
   SongsSongIdRoute: SongsSongIdRoute,

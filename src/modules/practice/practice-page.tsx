@@ -63,7 +63,7 @@ export const PracticePage = ({ song }: { readonly song: Song }) => {
   useWakeLock(busy);
 
   return (
-    <main className="short:gap-1 short:pt-0 short:pb-2 flex h-dvh flex-col gap-3 px-4 pt-2 pb-4">
+    <main className="short:gap-1 short:pt-safe-0 short:pb-safe-2 pt-safe-2 pr-safe-4 pb-safe-4 pl-safe-4 flex h-dvh flex-col gap-3">
       <header className="flex items-center gap-4">
         <BackToSongs />
         <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">

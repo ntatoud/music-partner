@@ -39,7 +39,9 @@ export const DeleteSongButton = ({
       <Trash2Icon />
     </AlertDialogTrigger>
     <AlertDialogContent>
-      <AlertDialogTitle>Supprimer « {title} » ?</AlertDialogTitle>
+      <AlertDialogTitle>
+        Supprimer «&nbsp;{title}&nbsp;»&#x202F;?
+      </AlertDialogTitle>
       <AlertDialogDescription>
         Le morceau disparaît de cet appareil, sans retour possible.
       </AlertDialogDescription>
@@ -48,7 +50,7 @@ export const DeleteSongButton = ({
           Annuler
         </AlertDialogClose>
         <AlertDialogClose
-          data-agent-confirm={`Supprime définitivement le morceau « ${title} »`}
+          data-agent-confirm={`Supprime définitivement le morceau «\u00A0${title}\u00A0»`}
           size="touch"
           value="confirm"
           variant="destructive"

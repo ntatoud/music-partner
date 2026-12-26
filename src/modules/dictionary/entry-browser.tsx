@@ -108,7 +108,7 @@ export const EntryBrowser = ({ families, range }: EntryBrowserProps) => {
           />
         </div>
       </section>
-      <div className="grid min-h-0 min-w-0 flex-1 content-start gap-6 overflow-y-auto p-4">
+      <div className="grid min-h-0 min-w-0 flex-1 content-start gap-6 overflow-y-auto overscroll-contain p-4">
         {families.length > 1 && (
           <SegmentedControl
             aria-label="Famille"

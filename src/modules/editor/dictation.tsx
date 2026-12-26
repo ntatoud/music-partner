@@ -40,8 +40,9 @@ export const Dictation = ({ index, onAdd, song }: DictationProps) => {
       />
       <p className="text-muted-foreground text-sm">
         Écris les notes, ou dicte-les avec le micro de ton clavier. Tu peux
-        ajouter une durée (« croche », « blanche pointée »), une octave (« mi 2
-        ») ou un accord (« sol 7 »).
+        ajouter une durée («&nbsp;croche&nbsp;», «&nbsp;blanche pointée&nbsp;»),
+        une octave («&nbsp;mi&nbsp;2&nbsp;») ou un accord
+        («&nbsp;sol&nbsp;7&nbsp;»).
       </p>
       {speech !== "unavailable" && (
         <Button
@@ -78,7 +79,7 @@ export const Dictation = ({ index, onAdd, song }: DictationProps) => {
       </output>
       {unknown.length > 0 && (
         <p className="text-destructive" role="alert">
-          Pas compris : {unknown.join(", ")}
+          Pas compris&nbsp;: {unknown.join(", ")}
         </p>
       )}
       <Button

@@ -13,15 +13,16 @@ type Status = "off" | "opening" | "listening" | "measuring" | "refused";
 type RoundTrip = number | "unheard" | undefined;
 
 const MESSAGES: Record<Status, string> = {
-  listening: "J’écoute : joue une note à la fois.",
-  measuring: "Mesure en cours : ne joue pas, laisse le son sortir.",
-  off: "Rien n’est enregistré : le son reste sur ton appareil.",
+  listening: "J’écoute\u00A0: joue une note à la fois.",
+  measuring: "Mesure en cours\u00A0: ne joue pas, laisse le son sortir.",
+  off: "Rien n’est enregistré\u00A0: le son reste sur ton appareil.",
   opening: "Autorise le micro dans ton navigateur.",
   refused:
     "Le micro n’est pas accessible. Autorise-le pour ce site, puis réessaie.",
 };
 
-const milliseconds = (seconds: number) => `${Math.round(seconds * 1000)} ms`;
+const milliseconds = (seconds: number) =>
+  `${Math.round(seconds * 1000)}\u00A0ms`;
 
 const roundTripText = (roundTrip: RoundTrip) => {
   if (roundTrip === undefined) {
@@ -29,7 +30,7 @@ const roundTripText = (roundTrip: RoundTrip) => {
   }
 
   return roundTrip === "unheard"
-    ? "Bips non entendus : monte le volume, sans casque"
+    ? "Bips non entendus\u00A0: monte le volume, sans casque"
     : milliseconds(roundTrip);
 };
 
