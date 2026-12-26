@@ -57,6 +57,7 @@ test("gives every control of a new song the room of a finger", async ({
 
 for (const { path, ready } of [
   { path: "/dictionary", ready: "Mi4" },
+  { path: "/dictionary/chords/la-m", ready: "Lam" },
   { path: "/songs/quatre-accords", ready: "Écouter" },
   { path: "/tuner", ready: "Écouter" },
 ]) {

@@ -3,9 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { playSong } from "#/audio/play-song.ts";
 import { Button } from "#/components/ui/button.tsx";
 import { Choice } from "#/components/ui/choice.tsx";
+import { ChosenEntry } from "#/modules/dictionary/chosen-entry.tsx";
+import { entriesOf } from "#/modules/dictionary/entries.ts";
 import type { Entry, EntryFamily } from "#/modules/dictionary/entries.ts";
 import { GuitarView } from "#/modules/guitar/guitar-view.tsx";
-import { positionText } from "#/modules/guitar/labels.ts";
+import type { GuitarStep } from "#/modules/guitar/guitar-view.tsx";
 import type { FretRange } from "#/modules/guitar/scene.ts";
 import { STANDARD_TUNING } from "#/music/guitar/tuning.ts";
 import { positionsOf } from "#/music/song/song.ts";
@@ -14,39 +16,45 @@ const TEMPO = 80;
 
 const getTempo = () => TEMPO;
 
-const EntryDetails = ({ entry }: { readonly entry: Entry }) => (
-  <>
-    <p className="text-4xl leading-none font-bold">{entry.name}</p>
-    <ul className="text-muted-foreground flex flex-wrap gap-x-4 text-sm max-lg:sr-only">
-      {positionsOf(entry.event).map((position) => (
-        <li key={position.string}>{positionText(position)}</li>
-      ))}
-    </ul>
-    {entry.elsewhere.length > 0 && (
-      <div className="text-muted-foreground flex flex-wrap gap-x-4 text-sm">
-        <p>En pointillés, la même note ailleurs</p>
-        <ul className="flex flex-wrap gap-x-4 max-lg:sr-only">
-          {entry.elsewhere.map((position) => (
-            <li key={position.string}>{positionText(position)}</li>
-          ))}
-        </ul>
-      </div>
-    )}
-  </>
-);
+const stepOf = (entry: Entry | undefined): GuitarStep => ({
+  coming: entry?.elsewhere ?? [],
+  playing: entry === undefined ? [] : positionsOf(entry.event),
+});
 
 interface EntryBrowserProps {
+  /** The entry chosen, by its address: maybe one that no family has. */
+  readonly address: string | undefined;
   /** Shown one at a time, behind tabs when there are several. */
   readonly families: readonly EntryFamily[];
+  /** What to do when nothing is chosen. */
+  readonly invitation: string;
+  readonly onAddressChange: (address: string) => void;
   readonly range: FretRange;
+  /** What to say when no family has the entry. */
+  readonly refusal: string;
 }
 
 /** A guitar over a list: an entry chosen in the list is played and shown on the neck. */
-export const EntryBrowser = ({ families, range }: EntryBrowserProps) => {
+export const EntryBrowser = ({
+  address,
+  families,
+  invitation,
+  onAddressChange,
+  range,
+  refusal,
+}: EntryBrowserProps) => {
   const sound = useRef<AbortController>(undefined);
   const [ready, setReady] = useState(false);
-  const [familyTitle, setFamilyTitle] = useState<string | null>(null);
-  const [chosen, setChosen] = useState<{ readonly entry: Entry }>();
+  const [played, setPlayed] = useState<{ readonly entry: Entry }>();
+
+  const chosen = entriesOf(families).find((entry) => entry.address === address);
+
+  const [familyTitle, setFamilyTitle] = useState(
+    () =>
+      families.find((family) =>
+        entriesOf([family]).some((entry) => entry === chosen)
+      )?.title
+  );
 
   const family =
     families.find(({ title }) => title === familyTitle) ?? families[0];
@@ -55,12 +63,11 @@ export const EntryBrowser = ({ families, range }: EntryBrowserProps) => {
     setReady(true);
   }, []);
 
+  const sounding = played?.entry === chosen ? played : undefined;
+
   const step = useMemo(
-    () => ({
-      coming: chosen?.entry.elsewhere ?? [],
-      playing: chosen === undefined ? [] : positionsOf(chosen.entry.event),
-    }),
-    [chosen]
+    () => stepOf(sounding?.entry ?? chosen),
+    [chosen, sounding]
   );
 
   useEffect(
@@ -75,7 +82,8 @@ export const EntryBrowser = ({ families, range }: EntryBrowserProps) => {
 
     sound.current?.abort();
     sound.current = controller;
-    setChosen({ entry });
+    setPlayed({ entry });
+    onAddressChange(entry.address);
 
     void playSong(
       { events: [entry.event], tuning: STANDARD_TUNING },
@@ -87,20 +95,26 @@ export const EntryBrowser = ({ families, range }: EntryBrowserProps) => {
     <div className="short:flex-row flex min-h-0 flex-1 flex-col">
       <section
         aria-label="Sur la guitare"
-        className="short:h-full short:w-3/5 short:border-b-0 relative flex h-1/2 shrink-0 flex-col border-b sm:h-3/5 lg:h-2/3"
+        className="short:h-full short:w-3/5 short:border-b-0 flex h-1/2 shrink-0 flex-col border-b sm:h-3/5 lg:h-2/3"
       >
         <div
           aria-live="polite"
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 grid gap-1 pr-20 pl-4 lg:static lg:flex lg:h-12 lg:items-center lg:gap-6"
+          className="flex min-h-16 shrink-0 items-center gap-3 px-4"
         >
-          {chosen !== undefined && <EntryDetails entry={chosen.entry} />}
+          {chosen === undefined ? (
+            <p className="text-muted-foreground">
+              {address === undefined ? invitation : refusal}
+            </p>
+          ) : (
+            <ChosenEntry entry={chosen} />
+          )}
         </div>
         <div className="min-h-0 flex-1">
           <GuitarView
             onSettled={settle}
             range={range}
             right={undefined}
-            ringing
+            ringing={sounding !== undefined}
             step={step}
           />
         </div>
@@ -119,12 +133,18 @@ export const EntryBrowser = ({ families, range }: EntryBrowserProps) => {
         )}
         {family?.groups.map(({ entries, title }) => (
           <section className="grid gap-2" key={title}>
-            <h2 className="text-xl font-semibold">{title}</h2>
+            <h2
+              className={
+                family.groups.length > 1 ? "text-xl font-semibold" : "sr-only"
+              }
+            >
+              {title}
+            </h2>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 xl:grid-cols-12">
               {entries.map((entry) => (
                 <li key={entry.name}>
                   <Button
-                    aria-pressed={chosen?.entry === entry}
+                    aria-pressed={chosen === entry}
                     className="w-full"
                     disabled={!ready}
                     onClick={() => {

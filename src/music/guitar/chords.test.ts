@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { chordOf, QUALITIES, ROOTS } from "#/music/guitar/chords.ts";
+import {
+  chordOf,
+  EASY_CHORDS,
+  QUALITIES,
+  ROOTS,
+} from "#/music/guitar/chords.ts";
 import { midiAt, STANDARD_TUNING } from "#/music/guitar/tuning.ts";
 
 const SEMITONES_FROM_ROOT = {
@@ -59,7 +64,31 @@ describe("chord dictionary", () => {
     }
   );
 
+  it.each(
+    ALL.filter(({ fingering: { name } }) =>
+      EASY_CHORDS.some((easy) => easy === name)
+    )
+  )(
+    "keeps $fingering.name easy: open strings, and a string for each finger",
+    ({ fingering: { positions } }) => {
+      const fretted = positions.filter(({ fret }) => fret > 0);
+      const fingers = new Set(fretted.map(({ finger }) => finger));
+
+      expect(fretted.length).toBeLessThan(positions.length);
+      expect(fingers.size).toBe(fretted.length);
+      expect(fretted.length).toBeLessThanOrEqual(3);
+      expect(Math.max(...fretted.map(({ fret }) => fret))).toBeLessThan(4);
+    }
+  );
+
   it.each([
+    { frets: "022000", quality: "m", root: "E" },
+    { frets: "022100", quality: "", root: "E" },
+    { frets: "x02210", quality: "m", root: "A" },
+    { frets: "x02220", quality: "", root: "A" },
+    { frets: "xx0231", quality: "m", root: "D" },
+    { frets: "x32010", quality: "", root: "C" },
+    { frets: "320003", quality: "", root: "G" },
     { frets: "x24432", quality: "m", root: "B" },
     { frets: "xx0232", quality: "", root: "D" },
     { frets: "244322", quality: "", root: "F#" },

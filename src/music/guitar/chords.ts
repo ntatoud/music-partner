@@ -171,6 +171,21 @@ export const chordOf = (root: Root, quality: Quality): Fingering => {
 };
 
 /**
+ * The first chords of a beginner, the easiest first: open strings ring, no
+ * finger holds two of them, and the hand stays on the first three frets.
+ */
+export const EASY_CHORDS = [
+  "Em",
+  "E",
+  "Am",
+  "A",
+  "D",
+  "Dm",
+  "C",
+  "G",
+] as const satisfies readonly `${Root}${Quality}`[];
+
+/**
  * The chord made of these MIDI notes, in any octave. The lowest note settles
  * between two names for the same notes, such as Csus2 and Gsus4.
  */
