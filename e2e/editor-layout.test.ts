@@ -53,7 +53,7 @@ for (const viewport of [PHONE, PHONE_ON_ITS_SIDE, LAPTOP]) {
 
     await button(page, "Écouter").click();
     await expect(button(page, "Arrêter")).toBeVisible();
-    expect(await places()).toEqual(first);
+    await expect.poll(places).toEqual(first);
   });
 }
 
