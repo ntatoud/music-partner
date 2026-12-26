@@ -1,7 +1,10 @@
 import { ArrowLeftIcon, ArrowRightIcon, Trash2Icon } from "lucide-react";
 
 import { Button } from "#/components/ui/button.tsx";
-import { DurationPicker } from "#/modules/editor/duration-picker.tsx";
+import {
+  DottedSwitch,
+  DurationPicker,
+} from "#/modules/editor/duration-picker.tsx";
 import { PitchButtons } from "#/modules/editor/pitch-buttons.tsx";
 import type { Song, SongEvent } from "#/music/song/song.ts";
 
@@ -76,14 +79,16 @@ export const EventPanel = ({
         duration={event.duration}
         onDurationChange={changeDuration}
       />
-      <Button
-        className="justify-self-end"
-        onClick={onDelete}
-        variant="destructive"
-      >
-        <Trash2Icon />
-        Supprimer
-      </Button>
+      <div className="flex justify-between gap-2">
+        <DottedSwitch
+          duration={event.duration}
+          onDurationChange={changeDuration}
+        />
+        <Button onClick={onDelete} variant="destructive">
+          <Trash2Icon />
+          Supprimer
+        </Button>
+      </div>
     </div>
   );
 };

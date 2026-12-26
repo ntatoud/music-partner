@@ -3,7 +3,7 @@ import { lazy } from "react";
 import type { ComponentType, FunctionComponent } from "react";
 
 const Missing = () => (
-  <p className="text-destructive" role="alert">
+  <p className="text-destructive col-span-2" role="alert">
     Cette partie n’est pas arrivée. Vérifie ta connexion, puis recharge la page.
   </p>
 );
