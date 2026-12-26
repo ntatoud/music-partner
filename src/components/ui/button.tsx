@@ -14,6 +14,8 @@ const variants = cva(
         touch: "h-12 px-4",
         "touch-icon": "size-12",
         "touch-lg": "h-16 px-4 text-lg font-semibold [&_svg]:size-6",
+        "touch-share":
+          "h-12 min-w-0 flex-1 basis-0 px-1 max-[22rem]:[&_svg]:hidden",
       },
       variant: {
         default:

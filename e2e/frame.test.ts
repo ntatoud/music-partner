@@ -7,6 +7,7 @@ const PAGES = [
   "/tuner",
   "/songs/hymne-a-la-joie",
   "/songs/a-moi/edit",
+  "/songs/a-moi-aussi/edit",
   "/songs/inconnu",
   "/nope",
 ];
@@ -57,15 +58,27 @@ for (const { height, name, width, ...insets } of PHONES) {
     await context.addInitScript(() => {
       localStorage.setItem(
         "music-partner.songs",
-        JSON.stringify([
-          {
-            events: [],
-            id: "a-moi",
+        JSON.stringify(
+          [
+            { events: [], id: "a-moi" },
+            {
+              events: [
+                {
+                  duration: 24,
+                  kind: "note",
+                  position: { fret: 0, string: 1 },
+                },
+              ],
+              id: "a-moi-aussi",
+            },
+          ].map((song) => ({
+            ...song,
+            signature: { beats: 4, unit: 4 },
             tempo: 100,
             title: "À moi",
             tuning: { 1: 64, 2: 59, 3: 55, 4: 50, 5: 45, 6: 40 },
-          },
-        ])
+          }))
+        )
       );
     });
 

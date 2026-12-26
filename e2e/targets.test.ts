@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+import { chooseWay, newSong, openPanel } from "./editor-steps.ts";
+
 const FINGER = 48;
 
 const tooSmall = async (page: Page) =>
@@ -24,30 +26,48 @@ test.use({ viewport: { height: 660, width: 393 } });
 test("gives every control of a new song the room of a finger", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nouveau morceau" }).click();
+  await newSong(page);
   await page.getByRole("link", { name: "Jouer ce morceau" }).click();
   await expect(page.getByText("pas encore de notes")).toBeVisible();
   expect(await tooSmall(page)).toEqual([]);
 
   await page.goBack();
+  await expect(page.getByRole("tab", { name: "Ajouter" })).toBeEnabled();
+  expect(await tooSmall(page)).toEqual([]);
+  await chooseWay(page, "Notes");
+  await page.getByRole("button", { exact: true, name: "Mi" }).click();
 
-  const add = page.getByRole("region", { name: "Ajouter des notes" });
-
-  await add.getByRole("button", { exact: true, name: "Mi" }).click();
-
-  for (const way of ["Notes", "Accords", "Dicter", "Guitare", "Fichier"]) {
+  for (const way of [
+    "Notes",
+    "Accords",
+    "Dicter",
+    "Guitare",
+    "Fichier",
+  ] as const) {
     // oxlint-disable-next-line no-await-in-loop -- each panel replaces the one before
-    await add.getByRole("radio", { exact: true, name: way }).click();
+    await chooseWay(page, way);
     // oxlint-disable-next-line no-await-in-loop -- each panel replaces the one before
     expect(await tooSmall(page)).toEqual([]);
   }
 
+  await openPanel(page, "Modifier");
+  expect(await tooSmall(page)).toEqual([]);
+  await page.getByRole("button", { exact: true, name: "Supprimer" }).click();
+  await expect(
+    page.getByRole("button", { exact: true, name: "Annuler" })
+  ).toBeVisible();
+  expect(await tooSmall(page)).toEqual([]);
+
+  await openPanel(page, "Morceau");
+  expect(await tooSmall(page)).toEqual([]);
   await page.getByRole("button", { name: "Supprimer le morceau" }).click();
   await expect(page.getByRole("alertdialog")).toBeVisible();
   expect(await tooSmall(page)).toEqual([]);
 
-  await page.getByRole("button", { exact: true, name: "Annuler" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { exact: true, name: "Annuler" })
+    .click();
   await page.getByRole("link", { name: "Morceaux" }).click();
   await expect(
     page.getByRole("link", { name: "Modifier Sans titre" })
