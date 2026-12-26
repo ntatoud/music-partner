@@ -93,6 +93,15 @@
   padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
 }
 
+/* A button in the margin of the page, so that its icon lines up with the text. It takes no more than the notch leaves. */
+@utility ml-outdent {
+  margin-left: clamp(
+    --spacing(-3),
+    env(safe-area-inset-left) - --spacing(4),
+    0px
+  );
+}
+
 /* Only for a control whose :active state shows the touch. */
 @utility tap-highlight-none {
   -webkit-tap-highlight-color: transparent;
@@ -138,6 +147,8 @@
 }
 
 @theme inline {
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
   --font-sans:
     "Atkinson Hyperlegible Next", "Fallback Arial", "Fallback Roboto",
     system-ui, sans-serif;
@@ -192,7 +203,7 @@
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.53 0.22 27.3);
   --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --input: oklch(0.64 0 0);
   --ring: oklch(0.55 0 0);
   --radius: 0.625rem;
 
@@ -242,7 +253,7 @@
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
+    --input: oklch(0.53 0 0);
     --ring: oklch(0.65 0 0);
     --play: oklch(0.65 0.18 255);
     --success: oklch(0.8 0.19 150);

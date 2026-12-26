@@ -1,8 +1,5 @@
 import { Button } from "#/components/ui/button.tsx";
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "#/components/ui/segmented-control.tsx";
+import { Choice } from "#/components/ui/choice.tsx";
 import {
   dotted,
   EIGHTH,
@@ -20,6 +17,11 @@ const PLAIN = [
   { name: "Ronde", plain: WHOLE },
 ];
 
+const DURATIONS = PLAIN.map(({ name, plain }) => ({
+  name,
+  value: String(plain),
+}));
+
 interface DurationPickerProps {
   readonly duration: number;
   readonly onDurationChange: (duration: number) => void;
@@ -32,28 +34,17 @@ export const DurationPicker = ({
   const undotted = PLAIN.find(({ plain }) => dotted(plain) === duration)?.plain;
 
   return (
-    <div className="flex flex-wrap gap-1">
-      <SegmentedControl
-        aria-label="Durée"
-        className="-m-0.5 flex-wrap"
+    <div className="flex flex-wrap gap-2">
+      <Choice
+        label="Durée"
         onValueChange={(value) => {
           onDurationChange(
             undotted === undefined ? Number(value) : dotted(Number(value))
           );
         }}
+        options={DURATIONS}
         value={String(undotted ?? duration)}
-      >
-        {PLAIN.map(({ name, plain }) => (
-          <SegmentedControlItem
-            className="m-0.5"
-            key={plain}
-            value={String(plain)}
-            variant="tab"
-          >
-            {name}
-          </SegmentedControlItem>
-        ))}
-      </SegmentedControl>
+      />
       <Button
         aria-pressed={undotted !== undefined}
         disabled={
@@ -64,7 +55,7 @@ export const DurationPicker = ({
           onDurationChange(undotted ?? dotted(duration));
         }}
         size="touch"
-        variant={undotted === undefined ? "outline" : "default"}
+        variant="outline"
       >
         Pointée
       </Button>

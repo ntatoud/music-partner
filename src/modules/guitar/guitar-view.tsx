@@ -93,7 +93,7 @@ export const GuitarView = ({
             scene.look(other);
           }}
           size="touch-icon"
-          variant="secondary"
+          variant="outline"
         >
           {view === "neck" ? <ZoomOutIcon /> : <ZoomInIcon />}
         </Button>

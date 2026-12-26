@@ -87,7 +87,7 @@ export const ListenPage = () => {
 
   return (
     <main className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-8 p-6 text-center">
-      <h1 className="text-xl font-semibold">Test du micro</h1>
+      <h1 className="text-2xl font-semibold">Test du micro</h1>
       <p aria-live="polite" className="text-8xl font-bold" data-testid="note">
         {note === undefined
           ? "–"
@@ -101,6 +101,7 @@ export const ListenPage = () => {
             void (open ? stop() : start());
           }}
           type="button"
+          variant={open ? "outline" : "default"}
         >
           {open ? "Arrêter" : "Écouter"}
         </Button>
@@ -110,6 +111,7 @@ export const ListenPage = () => {
             void measure();
           }}
           type="button"
+          variant="outline"
         >
           Mesurer la latence
         </Button>

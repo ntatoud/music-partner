@@ -29,14 +29,14 @@ const Slider = <Value extends number | number[]>({
       value={value}
       {...props}
     >
-      <SliderControl className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
-        <SliderTrack className="bg-muted relative grow overflow-hidden rounded-full select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1">
+      <SliderControl className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-horizontal:h-12 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
+        <SliderTrack className="bg-input relative grow overflow-hidden rounded-full select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5">
           <SliderIndicator className="bg-primary select-none data-horizontal:h-full data-vertical:w-full" />
         </SliderTrack>
         {Array.from(thumbs.keys(), (index) => (
           <SliderThumb
             aria-label={label}
-            className="border-ring outline-ring relative block size-3 shrink-0 rounded-full border bg-white select-none after:absolute after:-inset-2 disabled:pointer-events-none disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="border-primary bg-background outline-ring relative block size-6 shrink-0 rounded-full border-2 select-none after:absolute after:-inset-3.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
             index={index}
             key={index}
           />

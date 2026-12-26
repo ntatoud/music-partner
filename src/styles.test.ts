@@ -52,6 +52,8 @@ const PAIRS = [
   ["white", "success-fill", TEXT],
   ["white", "unplayed-fill", TEXT],
   ["ring", "background", EDGE],
+  ["input", "background", EDGE],
+  ["input", "popover", EDGE],
 ] as const;
 
 const CASES = PAIRS.flatMap(([front, back, least]) => [

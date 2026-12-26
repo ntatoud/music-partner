@@ -2,13 +2,13 @@ import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { PencilIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "#/components/ui/button.tsx";
+import { Button, buttonVariants } from "#/components/ui/button.tsx";
 import { emptySong, saveSong, useMySongs } from "#/modules/songs/my-songs.ts";
 import type { Song } from "#/music/song/song.ts";
 
 const SongLink = ({ song: { author, id, title } }: { readonly song: Song }) => (
   <Link
-    className="bg-card text-card-foreground block min-w-0 flex-1 rounded-lg border p-4"
+    className="border-input bg-card text-card-foreground hover:bg-muted active:bg-muted block min-w-0 flex-1 rounded-lg border p-4"
     params={{ songId: id }}
     to="/songs/$songId"
   >
@@ -64,18 +64,22 @@ export const SongsPage = ({
               <SongLink song={song} />
               <Link
                 aria-label={`Modifier ${song.title}`}
-                className="grid w-14 place-items-center rounded-lg border"
+                className={buttonVariants({
+                  className: "h-auto",
+                  size: "touch-icon",
+                  variant: "outline",
+                })}
                 params={{ songId: song.id }}
                 to="/songs/$songId/edit"
               >
-                <PencilIcon aria-hidden className="size-5" />
+                <PencilIcon aria-hidden />
               </Link>
             </li>
           ))}
         </ul>
       )}
       <section className="grid gap-3">
-        <h2 className="text-lg font-semibold">Exemples</h2>
+        <h2 className="text-xl font-semibold">Exemples</h2>
         <ul className="grid gap-3">
           {examples.map((song) => (
             <li key={song.id}>

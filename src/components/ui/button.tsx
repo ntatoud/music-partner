@@ -2,58 +2,49 @@ import { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import * as React from "react";
+import type { ComponentProps } from "react";
 
-const buttonVariants = cva(
-  "group/button aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+const variants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 border border-transparent text-base font-medium whitespace-nowrap transition-[scale] select-none disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-97 [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
   {
+    defaultVariants: { corners: "block", size: "touch", variant: "default" },
     variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground aria-expanded:bg-secondary aria-expanded:text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
-        ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
+      corners: { block: "rounded-lg", pill: "rounded-full" },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        touch: "h-12 gap-2 px-4 text-base [&_svg:not([class*='size-'])]:size-5",
-        "touch-icon": "size-12 [&_svg:not([class*='size-'])]:size-5",
-        "touch-lg":
-          "h-16 gap-2 rounded-xl px-4 text-lg font-semibold [&_svg:not([class*='size-'])]:size-6",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+        touch: "h-12 px-4",
+        "touch-icon": "size-12",
+        "touch-lg": "h-16 px-4 text-lg font-semibold [&_svg]:size-6",
       },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
+      variant: {
+        default:
+          "bg-primary text-primary-foreground hover:bg-primary/80 active:bg-primary/80",
+        destructive:
+          "border-destructive/70 bg-destructive/10 text-destructive hover:border-destructive active:border-destructive dark:bg-destructive/20",
+        ghost: "hover:bg-muted active:bg-muted",
+        outline:
+          "border-input bg-background hover:bg-muted active:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:border-primary",
+      },
     },
   }
 );
 
+interface ButtonLook extends VariantProps<typeof variants> {
+  readonly className?: string | undefined;
+}
+
+/** The look of a button, for a link. The classes of the caller win. */
+const buttonVariants = ({ className, ...look }: ButtonLook = {}) =>
+  cn(variants(look), className);
+
 const Button = ({
   className,
-  variant = "default",
-  size = "default",
+  corners,
+  size,
+  variant,
   ...props
-}: React.ComponentProps<typeof ButtonPrimitive> &
-  VariantProps<typeof buttonVariants>) => (
+}: ComponentProps<typeof ButtonPrimitive> & ButtonLook) => (
   <ButtonPrimitive
-    className={cn(buttonVariants({ variant, size, className }))}
+    className={buttonVariants({ className, corners, size, variant })}
     {...props}
   />
 );

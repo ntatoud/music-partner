@@ -147,7 +147,7 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
         }}
         value={[]}
       >
-        <FileInputTrigger render={<Button size="touch-lg" />}>
+        <FileInputTrigger render={<Button variant="outline" />}>
           <FileUpIcon />
           {status === "reading" ? "Lecture du fichier…" : "Choisir un fichier"}
         </FileInputTrigger>
@@ -159,7 +159,7 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
       )}
       {file !== undefined && file.parts.length > 0 && (
         <section aria-labelledby="parts-title" className="grid gap-2">
-          <h3 className="font-medium" id="parts-title">
+          <h3 className="font-semibold" id="parts-title">
             Quel instrument ajouter&#x202F;?
           </h3>
           {file.parts.map((part, index) => (
@@ -169,7 +169,7 @@ export const FileImport = ({ onAdd, song }: FileImportProps) => {
                 add(file, part);
               }}
               size="touch"
-              variant="secondary"
+              variant="outline"
             >
               {part.name || `Instrument ${index + 1}`} · {part.notes.length}{" "}
               notes
