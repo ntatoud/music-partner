@@ -32,6 +32,10 @@ export const drawTexture = (
   return texture;
 };
 
+/** The colour that `styles.css` gives a token, for what CSS does not draw. */
+export const tokenColor = (token: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+
 const scatter = (seed: number) => {
   const value = Math.sin((seed + 1) * 12.9898) * 43_758.5453;
 

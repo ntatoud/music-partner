@@ -17,7 +17,7 @@ const Verdict = ({ heard, song }: VerdictProps) => (
     aria-live="polite"
     className={cn(
       "min-w-0 flex-1 text-xl font-semibold",
-      heard?.result === "right" ? "text-success" : "text-destructive"
+      heard?.result === "right" ? "text-success" : "text-wrong"
     )}
     data-testid="verdict"
   >
@@ -55,7 +55,7 @@ export const NowPlaying = ({ heard, index, song }: NowPlayingProps) => {
   return (
     <div className="short:w-56 short:flex-wrap short:content-start flex shrink-0 items-end gap-6">
       <p
-        className="short:text-5xl text-7xl leading-none font-bold sm:text-8xl"
+        className="short:text-5xl text-stage-lg leading-none font-bold"
         data-testid="now"
       >
         {eventName(song, event)}

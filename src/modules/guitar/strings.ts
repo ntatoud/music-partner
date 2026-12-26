@@ -1,4 +1,4 @@
-import { CylinderGeometry, Mesh, MeshBasicMaterial } from "three";
+import { BackSide, CylinderGeometry, Mesh, MeshBasicMaterial } from "three";
 import type { Material, Object3D, Vector3 } from "three";
 
 import {
@@ -8,12 +8,14 @@ import {
   STRINGS,
   stringRadius,
 } from "#/modules/guitar/geometry.ts";
-import { PLAY_COLOR } from "#/modules/guitar/markers.ts";
+import { PLAY_TOKEN } from "#/modules/guitar/markers.ts";
+import { tokenColor } from "#/modules/guitar/materials.ts";
 import type { Materials } from "#/modules/guitar/materials.ts";
 import type { StringNumber } from "#/music/guitar/tuning.ts";
 
 const SEGMENTS = 40;
 const GLOW_RADIUS = 0.024;
+const GLOW_EDGE = 0.01;
 const SWING = 0.03;
 
 const createSoftRod = (parent: Object3D, radius: number, look: Material) => {
@@ -49,12 +51,24 @@ const createSoftRod = (parent: Object3D, radius: number, look: Material) => {
   return { mesh, stretch };
 };
 
-/** The six strings: the part that sounds takes the colour of the fingers. */
+/**
+ * The six strings: the part that sounds takes the colour of the fingers. Blue
+ * is lost on lit ebony, so a white edge tells it from the neck.
+ */
 export const createStrings = (
   guitar: Object3D,
   { bronze, steel }: Materials
 ) => {
-  const glow = new MeshBasicMaterial({ color: PLAY_COLOR, toneMapped: false });
+  const glow = new MeshBasicMaterial({
+    color: tokenColor(PLAY_TOKEN),
+    toneMapped: false,
+  });
+
+  const edge = new MeshBasicMaterial({
+    color: "white",
+    side: BackSide,
+    toneMapped: false,
+  });
 
   const strings = STRINGS.map((string) => ({
     silent: createSoftRod(
@@ -62,7 +76,10 @@ export const createStrings = (
       stringRadius(string),
       string > 3 ? bronze : steel
     ),
-    sounding: createSoftRod(guitar, GLOW_RADIUS, glow),
+    sounding: [
+      createSoftRod(guitar, GLOW_RADIUS, glow),
+      createSoftRod(guitar, GLOW_RADIUS + GLOW_EDGE, edge),
+    ],
     string,
   }));
 
@@ -72,12 +89,15 @@ export const createStrings = (
       const nut = nutOf(string);
       const saddle = saddleOf(string);
 
-      sounding.mesh.visible = held !== undefined;
       silent.mesh.visible = held === undefined || held.x > 0;
       silent.stretch(nut, held ?? saddle, 0);
 
-      if (held !== undefined) {
-        sounding.stretch(held, saddle, swing * SWING);
+      for (const rod of sounding) {
+        rod.mesh.visible = held !== undefined;
+
+        if (held !== undefined) {
+          rod.stretch(held, saddle, swing * SWING);
+        }
       }
     }
   };

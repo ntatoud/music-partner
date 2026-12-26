@@ -26,7 +26,7 @@ export const TempoSlider = ({ onTempoChange, tempo }: TempoSliderProps) => {
       >
         <MinusIcon />
       </Button>
-      <output className="w-9 text-center text-lg font-semibold tabular-nums">
+      <output className="w-11 shrink-0 text-center text-lg font-semibold tabular-nums">
         {tempo}
       </output>
       <Slider
